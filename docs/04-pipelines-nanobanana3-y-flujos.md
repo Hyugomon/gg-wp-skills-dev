@@ -1,0 +1,146 @@
+# 04 — Pipelines con Nano Banana 3 y Flujos de Producción
+
+Este documento define **cómo se conectan todas las piezas** dentro de Antigravity para producir juegos 2D, 2.5D y 3D con acabado profesional, usando **Nano Banana 3** (`gemini-nano-banana-3` / subagente `image-generator`) y herramientas 100% locales/open-source.
+
+---
+
+## 1. Qué Hace Único a Nano Banana 3 para Videojuegos
+
+A diferencia de generadores planos convencionales, **Nano Banana 3** ofrece cinco capacidades nativas críticas para videojuegos:
+
+1. **Transparencia RGBA real (`TRANSPARENT`)**: En `generateContent` (`imageConfig.background = "TRANSPARENT"`) o Interactions API (`response_format.background = "transparent"`), devuelve PNG de 4 canales sin halos verdes ni recorte destructivo.
+2. **Descomposición nativa en capas (*Layer Decomposition*)**: Separa una escena o personaje en **3 a 6 capas RGBA alineadas por píxel** (ej. fondo, plano medio, cuerpo base, armadura/capa, arma, VFX) listas para rigging o paralaje.
+3. **SVG por capas (`SVG_LAYERING`)**: Con `imageConfig.task = "SVG_LAYERING"`, devuelve un archivo vectorial `image/svg+xml` con grupos y nodos `<text>` editables + preview PNG (ideal para HUDs, botones, iconos escalables y Rive).
+4. **Mapas densos de percepción (*Depth* + *Surface Normals*)**: Genera mapas de profundidad métrica y normales 3D en espacio de cámara alineados píxel a píxel con el arte, habilitando iluminación dinámica 2D y shaders 2.5D.
+5. **Consistencia multi-turno y alta resolución**: Soporta `1K`, `2K`, `4K` y `8K`, `thinking_config` (`thinking_level`) y anclaje por imágenes de referencia para mantener proporciones y paleta entre vistas o frames.
+
+```python
+from google import genai
+from google.genai import types
+
+client = genai.Client()
+
+response = client.models.generate_content(
+    model="gemini-nano-banana-3",
+    contents=(
+        "Stylized dark-fantasy knight character, isolated parts for 2D rigging, "
+        "neutral front A-pose, flat diffuse lighting, clean separation for head, torso, "
+        "cape, left arm, right arm, sword, legs."
+    ),
+    config=types.GenerateContentConfig(
+        image_config=types.ImageConfig(
+            aspect_ratio="1:1",
+            image_size="2K",
+            background="TRANSPARENT",
+        ),
+        thinking_config=types.ThinkingConfig(thinking_level="MEDIUM"),
+    ),
+)
+
+for idx, part in enumerate(response.candidates[0].content.parts):
+    if part.inline_data:
+        with open(f"layer_{idx}.png", "wb") as f:
+            f.write(part.inline_data.data)
+```
+
+---
+
+## 2. Mapa Maestro de Flujos (De Idea a Juego Verificado)
+
+```mermaid
+flowchart LR
+    NB["Nano Banana 3 (Concepto / Capas RGBA / SVG / Depth+Normals / Turnarounds)"] --> R1["Flujo A: Web 3D Estilo XENOGUARD+"]
+    NB --> R2["Flujo B: Malla 3D Gris + Pintado Nano Banana 3"]
+    NB --> R3["Flujo C: 2D / 2.5D Capas + Rigging"]
+    NB --> R4["Flujo D: Hibrido 3D-a-2D (Hades / HD-2D)"]
+
+    R1 --> C3D["ComfyUI Local: TRELLIS.2 / Hunyuan3D + UniRig"]
+    R2 --> BLP["Blender MCP: UV Unwrap + Proyeccion Nano Banana + Bake"]
+    C3D --> BL["Blender MCP: Limpieza + LODs + .glb Draco"]
+    BLP --> BL
+    BL --> ENG3D["Three.js r187 / Godot 3D / Unity"]
+
+    R3 --> PIL["Python + Pillow: Pivotes + Padding + Atlas"]
+    PIL --> RIG2D["Godot Skeleton2D / Rive + Normal Shaders"]
+    R4 -->|"Render Blender 8 dirs + Normals"| RIG2D
+    RIG2D --> ENG2D["Godot 2D / PixiJS / Phaser 4"]
+
+    AUD["Flujo E: Audio Local (earshot + Stable Audio 3 + ACE-Step 1.5)"] --> ENG3D
+    AUD --> ENG2D
+
+    ENG3D --> QA["QA Visual en browser / Viewport (< 8/10 repite)"]
+    ENG2D --> QA
+```
+
+---
+
+## 3. Flujo A — Juego 3D Web Estilo `XENOGUARD` Mejorado ("El Punto Dulce")
+
+### Por qué funciona la referencia (`XENOGUARD`, Tower Defense 3D en navegador)
+- **Motor:** Three.js puro en navegador.
+- **Arte:** Generación de imágenes integrada para retratos, fondos y piezas de UI, combinada con iluminación bloom y UI HTML/CSS nítida encima del canvas 3D.
+- **Método:** **Cero one-shot.** Iteración conversacional por hitos, revisando capturas del propio juego dentro del flujo para corregir defectos visuales.
+
+### Cómo lo replicamos y superamos (sin cubos ni conectores de pago)
+1. **Brief y Moodboard (`game-brief-interviewer`):** Definimos cámara, referentes y generamos moodboard con Nano Banana 3 → congelamos `ART_BIBLE.md`.
+2. **Loop jugable primero (`threejs-game-director`):** Vite + TypeScript + Three.js (`r187`), controles responsivos, lógica de oleadas/física y placeholders temporales solo para probar el ritmo.
+3. **Reemplazo de cubos por `.glb` reales (`anti-slop-3d-gate`):**
+   - Nano Banana 3 genera turnarounds ortográficos (frente/lado/espalda, fondo `TRANSPARENT`, luz plana neutra) de héroes, enemigos y torres.
+   - **ComfyUI local (GPU 12–16 GB VRAM)** convierte esas vistas a malla 3D texturizada con **TRELLIS.2** o **Hunyuan3D 2.1/2.5**.
+   - **UniRig** (local) o **Mixamo** (gratis) añade el esqueleto y animaciones (*idle, walk, attack*).
+   - **Blender MCP** limpia geometría, optimiza polígonos y exporta `.glb` comprimido con Draco (`gltf-transform`).
+4. **Iluminación, Shaders y VFX (`threejs-aaa-graphics-builder` + `threejs-aaa-vfx-builder`):** HDRI/IBL de Poly Haven, rim lighting, bloom selectivo, fisuras emisivas, partículas suaves y contact shadows.
+5. **HUD Web Ultra Nítido (`taste-skill` + `impeccable` + Nano Banana `SVG_LAYERING`):** Menús, tarjetas, barras y mapa galáctico en HTML/CSS/SVG sobre el canvas WebGL.
+6. **Audio Local (`earshot` + ComfyUI):** SFX de disparos, impactos y UI en `earshot` (verificados con CLAP) + música/ambientes en `ACE-Step 1.5` / `Stable Audio 3`.
+7. **QA Visual Autónomo (`game-visual-qa-loop`):** El subagente `browser` abre `localhost`, hace clic en Menú, Mapa y Combate, toma capturas y valida 0 errores de consola hasta aprobar la rúbrica (`>= 8/10`).
+
+---
+
+## 4. Flujo B — Malla 3D sin Color → Capa de Colores con Nano Banana 3
+
+Este flujo resuelve exactamente cómo usar **Nano Banana 3 para "pintar" encima de una malla 3D gris**:
+
+1. **Malla base sin color:** Modela o bloquea la geometría en **Blender** (o genera solo la forma base con `Hunyuan3D-DiT` / `TRELLIS.2` en ComfyUI).
+2. **UV Unwrap + Vistas guía:** En Blender realiza un *UV Unwrap* limpio y exporta el wireframe UV o capturas ortográficas multi-vista (clay + depth + normals).
+3. **Generación de textura con Nano Banana 3:**
+   - **Vía Add-on en Blender:** [`Kovname/nano-banana-render`](https://github.com/Kovname/nano-banana-render) o [`SergioDeIscarValera/Texture-Generator`](https://github.com/SergioDeIscarValera/Texture-Generator) envían las vistas/UVs a Nano Banana 3 para pintar la capa de color/albedo y detalles estilizados respetando cada isla o contorno.
+   - **Vía ComfyUI:** Nodos de Nano Banana toman el render clay + depth/normal como referencia espacial y devuelven la textura alineada.
+4. **Proyección y Baking en Blender:** Se proyecta la imagen sobre la malla, se hornea (*bake*) al mapa UV final (`Albedo`, `Roughness`, `Normal`) conectado a `Principled BSDF` y se exporta en `.glb`.
+5. **Variante rápida 2.5D desde imagen (`xikhar/playbanana3`):** Si partes de una sola ilustración de Nano Banana 3 junto con sus mapas de profundidad, normales, segmentación y capas, `playbanana3` reconstruye directamente una escena 3D orbitable exportable a `.glb`.
+
+---
+
+## 5. Flujo C — Juego 2D / 2.5D HD-2D por Capas + Rigging
+
+1. **Arte por capas en Nano Banana 3:** Genera escenarios y personajes con `background="TRANSPARENT"` y descomposición en 3–6 capas (cielo, fondo lejano, plano jugable, personaje por piezas, primer plano). Extrae también **depth map** y **normal map** para iluminación en tiempo real, más `SVG_LAYERING` para el HUD.
+2. **Normalización determinista (Python + Pillow):** `nanobanana-layered-rig-pipeline` recorta bordes vacíos, alinea pivotes de articulación, agrega padding de seguridad y empaqueta sprite atlases sin sangrado.
+3. **Rigging y Animación 2D:** Importa las piezas en **Godot `Skeleton2D` + IK** (o **Rive** para elementos vectoriales/UI reactivos) para animar respiración, ataque, retroceso y telas con física suave.
+4. **Render e iluminación:** En **Godot 2D** o **PixiJS / Phaser**, aplica el normal map al shader del sprite y coloca las capas de fondo en planos Z para efecto paralaje **HD-2D**.
+
+---
+
+## 6. Flujo D — Híbrido 3D-a-2D (Estilo *Hades* / *Dead Cells*)
+
+1. Crea y riggea el personaje en 3D con el **Flujo A o B** (en ComfyUI + UniRig + Blender).
+2. Ejecuta un script de Blender vía **Blender MCP** que rota la cámara ortográfica en **8 direcciones** y renderiza automáticamente el spritesheet de color + el spritesheet de **mapas de normales**.
+3. Resultado: juego 2D ultrarrápido con anatomía 100% consistente al girar e iluminación dinámica realista.
+
+---
+
+## 7. Flujo E — Audio y "Game Feel" 100% Local
+
+1. **SFX inmediatos (`earshot`):** Para disparos, golpes, monedas, pasos o clicks de HUD, el agente genera SFX procedurales en código (0 GB VRAM) y los evalúa automáticamente con **CLAP** para garantizar que suenan bien.
+2. **SFX complejos y ambientes (`Stable Audio 3 Small-SFX`):** Disparado en ComfyUI local vía `artokun/comfyui-mcp` para explosiones, hechizos o atmósferas estéreo.
+3. **Música / OST (`ACE-Step 1.5`):** Loops musicales por bioma o fase de jefe en ComfyUI (4–8 GB VRAM).
+4. **Mastering automático:** Cadena en `MW-ComfyUI_AudioTools` + `ffmpeg` para normalizar volumen (LUFS), recortar silencios y exportar `.ogg`/`.wav` listos para el motor.
+
+---
+
+## 8. Qué Motor Elegir Según el Proyecto
+
+| Objetivo | Motor Recomendado | Por qué |
+| :--- | :--- | :--- |
+| **Prototipo o juego 3D rápido en navegador, dioramas, Tower Defense, cartas 3D** | **Three.js (`r187`) + `.glb` locales + HUD HTML/CSS** | Máxima velocidad de iteración en Antigravity, UI web nítida y QA en vivo con `browser` + Chrome DevTools. |
+| **Juego 2D / 2.5D en navegador con capas RGBA y rigging ligero** | **PixiJS** (o **Phaser 4.2** para arcade) | WebGL/WebGPU rápido, soporta Rive y shaders de normales sobre capas de Nano Banana 3. |
+| **Juego indie completo multiplataforma (PC / Steam / Móvil / Web)** | **Godot 4.7+ + `hi-godot/godot-ai`** | Gratis, ligero, escenas `.tscn` en texto plano legibles por IA, `Skeleton2D` nativo y exportación completa. |
+| **Proyecto comercial grande 3D/móvil orientado a ecosistema Unity** | **Unity 6 + `CoplayDev/unity-mcp`** | Estándar de industria móvil/consola cuando necesites sus paquetes específicos. |

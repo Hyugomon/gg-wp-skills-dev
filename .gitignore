@@ -1,0 +1,18 @@
+# Personal environment inventory (never push machine paths/usernames)
+LOCAL_STATUS.md
+*.local.md
+
+# Secrets & environment
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python / Node
+__pycache__/
+*.pyc
+.venv/
+node_modules/

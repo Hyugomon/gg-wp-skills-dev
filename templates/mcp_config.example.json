@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "uvx",
+      "args": ["blender-mcp"]
+    },
+    "comfyui": {
+      "command": "uv",
+      "args": ["run", "--directory", "<path-to-comfyui-mcp>", "comfyui-mcp"]
+    },
+    "godot": {
+      "command": "npx",
+      "args": ["-y", "@hi-godot/godot-ai"]
+    }
+  }
+}

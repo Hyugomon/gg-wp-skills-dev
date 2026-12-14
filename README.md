@@ -1,0 +1,66 @@
+# GGWP-SKILLS-DEV — Antigravity Game Studio (2D / 2.5D / 3D)
+
+Kit abierto de reglas, skills, servidores MCP y pipelines operativos para construir videojuegos **2D, 2.5D y 3D** con calidad de estudio desde **Antigravity**, usando **Nano Banana 3** y herramientas **100% locales y open-source a \$0** (sin conectores de pago de terceros).
+
+---
+
+## Por qué existe este repositorio
+
+Cuando le pides a un agente *"hazme un juego 3D de aventuras"* sin dirección visual ni herramientas conectadas, suele caer en sus valores por defecto: cajas grises (`BoxGeometry`), interfaces genéricas (*AI slop*), código escrito a ciegas sin verificar la pantalla y sprites planos difíciles de animar.
+
+**GGWP-SKILLS-DEV** resuelve esos cuatro bloqueos integrando:
+1. **Antigravity + Nano Banana 3** como motor creativo de moodboards, capas RGBA nativas, `SVG_LAYERING`, mapas de profundidad/normales y turnarounds ortográficos.
+2. **Stack 100% local y open-source (\$0)** sobre GPU de consumo (12–16 GB VRAM) con **ComfyUI** (**TRELLIS.2**, **Hunyuan3D**, **UniRig**, **Stable Audio 3**, **ACE-Step 1.5**), **Blender MCP** y **`earshot`**.
+3. **Skills anti-slop y QA visual/auditivo autónomo** para que el agente entreviste antes de programar, critique capturas reales del juego y nunca entregue primitivas crudas.
+
+---
+
+## Arquitectura Global en 5 Capas
+
+```mermaid
+flowchart TD
+    IN["Idea del usuario + 1 a 3 referencias"] --> C1["Capa 1: Direccion Creativa (game-brief-interviewer + Moodboard Nano Banana 3)"]
+    C1 -->|"Congela ART_BIBLE.md + GAME_DESIGN_BRIEF.md"| C2["Capa 2: Fabrica de Assets (100% Antigravity + Local)"]
+
+    subgraph C2["Capa 2: Produccion Multi-Modal a costo marginal 0"]
+        NB["Nano Banana 3 (Capas RGBA / SVG_LAYERING / Depth + Normals / Turnarounds)"]
+        L3D["ComfyUI Local 12-16 GB VRAM (TRELLIS.2 / Hunyuan3D 2.1 / UniRig)"]
+        AUD["Audio Local (earshot + Stable Audio 3 + ACE-Step 1.5)"]
+    end
+
+    C2 --> C3["Capa 3: Refinado DCC y Rigging (Blender MCP / Nano Banana Texture / Godot Skeleton2D / Rive)"]
+    C3 -->|"Exporta .glb Draco + Atlas PNG + Normals + WAV"| C4["Capa 4: Motor y Codigo Especializado (Three.js r187 / Godot 4.7 / PixiJS / Phaser 4)"]
+    C4 --> C5["Capa 5: QA Visual y Auditivo Autonomo (Subagente browser / Chrome DevTools / Blender Viewport / CLAP)"]
+    C5 -->|"Si score < 8/10 o errores en consola"| C4
+    C5 -->|"Aprobado con capturas"| OUT["Juego Pulido Listo para Jugar"]
+```
+
+---
+
+## Inicio Rápido
+
+1. **Clona o abre este repositorio en Antigravity** (o copia [`GEMINI.md`](./GEMINI.md) y [`docs/`](./docs) en la raíz de tu proyecto de videojuegos). Antigravity leerá `GEMINI.md` automáticamente en cada sesión nueva.
+2. *(Opcional recomendado)* Copia [`docs/01-requisitos-y-checklist.md`](./docs/01-requisitos-y-checklist.md) como `LOCAL_STATUS.md` en la raíz del repo. Ese archivo está en `.gitignore` para que puedas marcar tus propios `✅` y `⬜` y anotar rutas locales sin subir datos personales a Git.
+3. **Ejecuta la Fase 1 (Web 2D/2.5D/3D inmediato):** instala los skills open-source de [`docs/02-skills-catalogo.md`](./docs/02-skills-catalogo.md) en `~/.agents/skills/`.
+4. **Ejecuta la Fase 2 (Fábrica 3D y Audio Local):** instala Blender 5.1+ y conecta tus MCPs locales usando [`templates/mcp_config.example.json`](./templates/mcp_config.example.json) y [`docs/03-mcps-y-herramientas-locales.md`](./docs/03-mcps-y-herramientas-locales.md).
+5. **Dirige al agente en 60 segundos:** usa la plantilla *Brief de Director en 5 Bloques* de [`docs/05-como-trabajamos-y-formacion.md`](./docs/05-como-trabajamos-y-formacion.md).
+
+---
+
+## Índice de Documentación
+
+| Archivo | Qué contiene | Cuándo consultarlo |
+| :--- | :--- | :--- |
+| [`GEMINI.md`](./GEMINI.md) | Reglas obligatorias de sesión, política cero conectores de pago y mapa bajo demanda. | Se carga automáticamente al abrir el workspace en Antigravity. |
+| [`docs/01-requisitos-y-checklist.md`](./docs/01-requisitos-y-checklist.md) | Perfiles de hardware y checklist completo de runtimes, apps, ComfyUI, MCPs y skills. | Al preparar tu PC o crear tu `LOCAL_STATUS.md` privado. |
+| [`docs/02-skills-catalogo.md`](./docs/02-skills-catalogo.md) | Catálogo verificado de skills open-source (Three.js, Blender, Godot, PixiJS, UI, audio) + arquitectura de nuestros **4 skills propios**. | Al instalar o elegir qué skills activar según el juego. |
+| [`docs/03-mcps-y-herramientas-locales.md`](./docs/03-mcps-y-herramientas-locales.md) | Servidores MCP y modelos locales open-source (`TRELLIS.2`, `Hunyuan3D`, `UniRig`, `earshot`, `Stable Audio 3`, `ACE-Step 1.5`). | Al configurar `~/.gemini/config/mcp_config.json` o tu ComfyUI local. |
+| [`docs/04-pipelines-nanobanana3-y-flujos.md`](./docs/04-pipelines-nanobanana3-y-flujos.md) | Capacidades de **Nano Banana 3** (capas RGBA, `SVG_LAYERING`, depth/normals) y los **5 flujos de producción** (incluyendo texto sobre malla 3D y Web 3D estilo `XENOGUARD`). | Al empezar la producción técnica de un juego 2D, 2.5D o 3D. |
+| [`docs/05-como-trabajamos-y-formacion.md`](./docs/05-como-trabajamos-y-formacion.md) | Protocolo anti-slop, plantilla *Brief en 5 Bloques*, diccionario visual/game-feel, bancos CC0 y hoja de ruta en 3 fases. | Para dirigir al agente con precisión aunque no seas artista. |
+| [`templates/mcp_config.example.json`](./templates/mcp_config.example.json) | Plantilla lista de MCPs locales (`blender`, `comfyui`, `godot`). | Al enlazar Antigravity con tus herramientas locales. |
+
+---
+
+## Licencia
+
+Distribuido bajo licencia **MIT**. Consulta [`LICENSE`](./LICENSE).
