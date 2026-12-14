@@ -26,6 +26,7 @@ Si existe el archivo privado `LOCAL_STATUS.md` en la raíz del proyecto (ignorad
 
 Si `LOCAL_STATUS.md` **no existe**, detecta primero qué tiene el equipo del usuario (SO, GPU/VRAM si hay, Node, Python, Blender, ComfyUI, Godot) y adapta la ruta automáticamente sin exigir GPU potente:
 - **Nivel 0 (Solo Antigravity — 0 GB VRAM / cualquier laptop o Mac):** Nano Banana 3 + Three.js/PixiJS/Phaser + `earshot` (CPU-only) + kits CC0 (Poly Haven / Kenney / Quaternius) + QA en `browser`.
+  - *Disparador RPG 2D Pixel Art:* si piden un RPG 2D pixel art (estilo *Witchbrook* / *Stardew Valley* / *Sea of Stars* / *Octopath* / *Pokémon* en `iso8` o `topdown4`), seguir el **Flujo F** (`docs/04-pipelines-nanobanana3-y-flujos.md`) con `cayden970207/nb3-pixel-character-craft` (Nivel 0, 0 GB VRAM).
 - **Nivel 1 (+ Blender / Godot — PC/Mac estándar):** agrega Blender 5.1+ (`Kovname/nano-banana-render` funciona sin VRAM local + Mixamo) y/o Godot 4.7+.
 - **Nivel 2 (+ IA Local en ComfyUI — opcional según VRAM):** `6–8 GB VRAM` (`ACE-Step 1.5`, `Hunyuan3D-mini`, `Stable Audio 3 Small`) · `12–16+ GB VRAM` (`TRELLIS.2`, `Hunyuan3D 2.1/2.5`, `UniRig`).
 

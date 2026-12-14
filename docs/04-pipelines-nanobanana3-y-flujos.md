@@ -53,6 +53,7 @@ flowchart LR
     NB --> R2["Flujo B: Malla 3D Gris + Pintado Nano Banana 3"]
     NB --> R3["Flujo C: 2D / 2.5D Capas + Rigging"]
     NB --> R4["Flujo D: Hibrido 3D-a-2D (Hades / HD-2D)"]
+    NB --> R5["Flujo F: RPG 2D Pixel Art Zero-Mixel (nb3-pixel-character-craft)"]
 
     R1 --> C3D["3D: Kits CC0 / Blender o ComfyUI Local (si hay GPU)"]
     R2 --> BLP["Blender MCP: UV Unwrap + Proyeccion Nano Banana + Bake"]
@@ -64,6 +65,8 @@ flowchart LR
     PIL --> RIG2D["Godot Skeleton2D / Rive + Normal Shaders"]
     R4 -->|"Render Blender 8 dirs + Normals"| RIG2D
     RIG2D --> ENG2D["Godot 2D / PixiJS / Phaser 4"]
+    R5 --> PXS["extract_nb3_strip + assemble_sheet (Auto-Mirror + Gait QC)"]
+    PXS --> ENG2D
 
     AUD["Flujo E: Audio Local (earshot + Stable Audio 3 + ACE-Step 1.5)"] --> ENG3D
     AUD --> ENG2D
@@ -135,9 +138,61 @@ Este flujo resuelve exactamente cómo usar **Nano Banana 3 para "pintar" encima 
 
 ---
 
-## 8. Qué Motor Elegir Según el Proyecto
+## 8. Flujo F — RPG 2D Pixel Art Puro ("Zero Mixel" estilo *Witchbrook* / *Stardew Valley* / *Sea of Stars* / *Octopath*)
+
+- **Skill obligatorio:** [`cayden970207/nb3-pixel-character-craft`](https://github.com/cayden970207/nb3-pixel-character-craft) (funciona en **Nivel 0 — 0 GB VRAM**, soporta **Modo A** automático con API de Nano Banana 3 o **Modo B** manual sin API vía web Gemini/Flow).
+- **Por qué no usar 3D-a-pixel ni prompt suelto:** evita *mixels* (píxeles de distinto tamaño), bordes borrosos, inversión de brazos/piernas al caminar y muebles pegados al sprite.
+
+### Las 4 Tallas Canónicas y Presupuesto Facial (Nunca Escalar un Mismo Esqueleto)
+
+| Arquetipo | Lienzo / Altura real | Proporción | Referentes | Presupuesto facial y modo |
+| :--- | :--- | :--- | :--- | :--- |
+| **`chibi_32`** | `32×32` (24 px) | ~1.8 cabezas | *Pokémon GBA/DS*, *Minish Cap* | Ojos `1×2` px, **sin boca** · `2×4` single-shot |
+| **`cozy_48`** | `48×48` (36 px) | ~2.2 cabezas | *Stardew Valley*, *Eastward* | Ojos `1×2` px, **sin boca** · `2×4` single-shot |
+| **`studio_64`** *(insignia)* | `64×64` (55–59 px sobre maniquí 56 px) | ~2.7 cabezas | *Witchbrook*, *Sea of Stars*, *Chrono Trigger* | **Ojos joya `2×3` con brillo blanco 1 px** · `2×4` single-shot |
+| **`heroic_128`** | `128×128` (89 px) | ~3.7 cabezas | *Fire Emblem*, *Octopath HD*, *Castlevania* | Armaduras, capas, cejas y ojos completos · modo dividido `h0 + h1` |
+
+### Los 4 Pasos de Producción (Con Pilot Gate Anti-Desperdicio)
+
+1. **Paso 1 — `ref1` Restyle (`1:1`, `1K`):** Elige el starter más cercano en `<SKILL_DIR>/starters/<arch>/<style>_nb3_card.png` (`512×512` sobre fondo croma `#FF00FF`) y usa **Template A** para cambiar peinado, ropa, accesorios y paleta manteniendo contorno exterior cerrado `1px` carbón y el presupuesto facial exacto.
+   > **Regla croma-key para neón/cyberpunk:** si el personaje tiene luces de neón, sustituye el magenta por **cian eléctrico (`#00F0FF`) + ámbar (`#FF8C24`)** para evitar sangrado contra el fondo `#FF00FF`.
+2. **Paso 2 — Pilot Gate (solo 1 dirección primero):** Pasa `Image 1 = ref1` y `Image 2 = ref2_<cycle>_<DIR>_2x4.png` (`SE` para `iso8` o `S` para `topdown4`; `4:3 2K`, **Template B0**; en `heroic_128` usar `h0 + h1` a `16:9 2K`). Los maniquíes CC0 2-Bone IK usan **4 tonos por extremidad** (plata claro = derecha, gris oscuro = izquierda) para que NB3 nunca cruce brazos ni piernas. Extrae con:
+   ```bash
+   uv run --with pillow --with numpy python3 <SKILL_DIR>/tools/extract_nb3_strip.py \
+     --input pixel_chars/<char>/raw/<char>_<DIR>_2x4.jpg \
+     --archetype <arch> \
+     --output pixel_chars/<char>/strips/<char>_<DIR>_2x4.png
+   ```
+   *(Mapeo sobre cuadrícula virtual `>= 10×` con búsqueda de fase `10×10`, mediana `3×3` y limpieza `#FF00FF`).* Inspecciona visualmente esta primera tira antes de lanzar el resto.
+3. **Paso 3 — Batch Canónico + Regla `Back-View Zero-Eyes`:** Genera únicamente las direcciones canónicas (`S, SE, E, NE, N` en `iso8` = 5 llamadas `2×4`; `S, E, N` en `topdown4` = 3 llamadas `2×4`). Para `N` y `NE`, exige **solo vista trasera** (nuca/pelo/capa, cero ojos o rostro).
+4. **Paso 4 — Ensamblado, Auto-Mirror y Gait Physics QC:**
+   ```bash
+   uv run --with pillow --with numpy python3 <SKILL_DIR>/tools/assemble_sheet.py \
+     --perspective <topdown4|iso8> \
+     --archetype <arch> \
+     --input-dir pixel_chars/<char>/strips \
+     --prefix <char> \
+     --output pixel_chars/<char>/out/<char>_walk.png \
+     --emit-meta
+   ```
+   - `assemble_sheet.py` espeja automáticamente `NW/W/SW` desde `NE/E/SE` (`iso8`, ahorra 37.5%) o `W` desde `E` (`topdown4`), y reporta métricas reales (`floatingFootRows`, `maxBobSpanPx`, `maxNeckShearPx`, `maxHatTipWobblePx`, `maxHeadPixelBoilPct`).
+   - **Regla `--lock-head`:** mantenerlo **apagado** en `studio_64` y `heroic_128` para conservar movimiento orgánico de columna; activarlo **solo** en `chibi_32` o `cozy_48` con sombreros grandes si hay *pixel boiling* (reduce el hervido de ~28% a <3% y el jitter superior a `0.0px`).
+
+### Pueblos Vivos (`14 acciones cotidianas CC0`) y Regla `propScope`
+- El skill incluye 14 bucles de 4 frames (`uni_chat`, `uni_argue`, `uni_happy`, `uni_bow_greet`, `uni_wave_beckon`, `uni_toast_tea`, `uni_eat_bowl`, `uni_snack`, `uni_sleep_bed`, `uni_nap_desk`, etc.) que cuestan **1–2 llamadas** por personaje.
+- **`propScope: none` vs `propScope: handheld`:** Las acciones puras prohíben estrictamente dibujar sillas, bancos o mesas; las de comida/bebida solo dibujan una taza o cuenco pequeño en mano. Así los NPCs se sientan detrás de mesas, tocan instrumentos o caminan tras pilares con **oclusión 2.5D Y-sorted** limpia.
+
+### Visor Local e Importación a Motor
+- Prueba tu hoja al instante con `/viewer/` (`python3 -m http.server 8899`) incluyendo brújula de 8 direcciones y prueba WASD en pasto pixel art.
+- Consulta `references/engine-import-guide.md` en el repo del skill para cortes exactos, FPS recomendados y anclaje al suelo (`foot_y`) en **Godot 4, Unity, Phaser 3 y RPG Maker** (añade una sombra ovalada sutil bajo los pies para mayor peso visual).
+
+---
+
+## 9. Qué Motor Elegir Según el Proyecto
 
 | Objetivo | Motor Recomendado | Por qué |
+| :--- | :--- | :--- |
+| **RPG 2D Pixel Art puro (Top-Down 4-dir o Isométrico 8-dir estilo *Witchbrook* / *Stardew* / *Sea of Stars*)** | **Godot 4.7+** o **Phaser 3/4 / PixiJS** + `cayden970207/nb3-pixel-character-craft` | Nivel 0 (0 GB VRAM), Y-sorting 2.5D limpio, escalado entero sin *mixels* y anclaje exacto `foot_y`. |
 | :--- | :--- | :--- |
 | **Prototipo o juego 3D rápido en navegador, dioramas, Tower Defense, cartas 3D** | **Three.js (`r187`) + `.glb` locales + HUD HTML/CSS** | Máxima velocidad de iteración en Antigravity, UI web nítida y QA en vivo con `browser` + Chrome DevTools. |
 | **Juego 2D / 2.5D en navegador con capas RGBA y rigging ligero** | **PixiJS** (o **Phaser 4.2** para arcade) | WebGL/WebGPU rápido, soporta Rive y shaders de normales sobre capas de Nano Banana 3. |

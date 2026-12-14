@@ -28,7 +28,13 @@ Los **Skills** (`SKILL.md`) extienden al agente con procedimientos paso a paso, 
 | [`el4cteo/blender-skills`](https://github.com/el4cteo/blender-skills) | **5,860 ⭐** (2.8K installs en rigging) | Flujos profesionales para Blender 5.3: modelado limpio, UVs, materiales PBR, baking de mapas, `blender-character-rigging`, animación, exportación `.glb`/`.fbx` y QA. | Al crear, limpiar o riggear personajes y escenarios en Blender.<br>`npx skills add el4cteo/blender-skills` |
 | [`roble3/cc-blender-skill`](https://github.com/roble3/cc-blender-skill) | **242 ⭐** (6.8K installs en modeling) | **30 skills encadenables** compatibles con Blender Lab MCP oficial y `ahujasid/blender-mcp`. Incluye `reference-to-3d`, `wireframe-to-3d`, `look-calibration` y capa de autorrefinado cuando un render falla visualmente. | Ideal para iterar iluminación, materiales y modelado guiado por referencia.<br>`npx skills add roble3/cc-blender-skill` |
 
-### D. Motores 2D y Nativos
+### D. Pixel Art RPG 2D Puro ("Zero Mixel" con Nano Banana 3)
+
+| Skill / Repositorio | Popularidad Verificada | Para qué sirve exactamente | Cuándo usarlo / Comando |
+| :--- | :--- | :--- | :--- |
+| [`cayden970207/nb3-pixel-character-craft`](https://github.com/cayden970207/nb3-pixel-character-craft) | **371 ⭐** (47 forks · CC0-1.0 + MIT · ~10.5 MB) | **Producción estable de personajes y NPCs pixel art 2D puros** (estilo *Witchbrook*, *Stardew Valley*, *Sea of Stars*, *Octopath Traveler*, *Pokémon GBA/DS*, *Fire Emblem*) sin *mixels* ni parpadeo 3D-a-pixel.<br>• **Doble rueda:** **12 Style Starters** (4 tallas `chibi_32`, `cozy_48`, `studio_64`, `heroic_128` × 3 estilos: *JP Urban*, *Eastern Xianxia*, *Western Fantasy*, reestilizables a cualquier género como Cyberpunk) + **maniquíes CC0 2-Bone IK V4** (24 hojas, 1,152 frames en `iso8` 8-dir y `topdown4` 4-dir) con **codificación de extremidades en 4 tonos**.<br>• **Single-Shot `2×4`** (`4:3 2K` = 8 frames de una dirección en 1 llamada) + auto-espejado canónico (`NW/W/SW` desde `NE/E/SE`, ahorra 37.5%; `W` desde `E`).<br>• **14 acciones cotidianas CC0 de NPC** (`uni_chat`, `uni_toast_tea`, `uni_eat_bowl`, `uni_sleep_bed`, `uni_nap_desk`, `uni_bow_greet`, etc.) con regla `propScope` (cero sillas/mesas pegadas al sprite para oclusión 2.5D Y-sorted).<br>• Incluye `extract_nb3_strip.py` (cuadrícula virtual `>= 10×`, fase `10×10`, mediana `3×3`, limpieza `#FF00FF`), `assemble_sheet.py` (Gait Physics QC + `--lock-head` anti-pixel-boiling), `/viewer/` local con prueba WASD y `references/engine-import-guide.md` (Godot 4, Unity, Phaser 3, RPG Maker). | Funciona en **Nivel 0 (0 GB VRAM)** — soporta Modo A (API NB3) o Modo B (web manual sin API).<br>Global: `git clone https://github.com/cayden970207/nb3-pixel-character-craft.git ~/.gemini/config/skills/nb3-pixel-character-craft`<br>Proyecto: `git clone https://github.com/cayden970207/nb3-pixel-character-craft.git ./.agents/skills/nb3-pixel-character-craft` |
+
+### E. Motores 2D y Nativos
 
 | Skill / Repositorio | Popularidad Verificada | Para qué sirve exactamente | Cuándo usarlo / Comando |
 | :--- | :--- | :--- | :--- |
@@ -36,7 +42,7 @@ Los **Skills** (`SKILL.md`) extienden al agente con procedimientos paso a paso, 
 | [`phaserjs/phaser`](https://github.com/phaserjs/phaser) | **41,040 ⭐** (1.6K–1.8K installs/skill) | Skills oficiales de Phaser (`game-setup-and-config`, `sprites-and-images`, `animations`). | Juegos arcade/plataformas 2D rápidos en navegador.<br>`npx skills add phaserjs/phaser` |
 | [`unity-technologies/skills`](https://github.com/unity-technologies/skills) | **1,384 ⭐** (4.8K–8.1K installs/skill) | Colección oficial de Unity (`sprite-editor`, `manage-sprite-atlas`, `2d-pixel-perfect`). | *Opcional*, solo si decides trabajar en Unity 6.<br>`npx skills add unity-technologies/skills` |
 
-### E. Anti-Slop, Gusto Visual y Audio Verificable ("Ojos y Oídos")
+### F. Anti-Slop, Gusto Visual y Audio Verificable ("Ojos y Oídos")
 
 | Skill / Repositorio | Popularidad Verificada | Para qué sirve exactamente | Cuándo usarlo / Comando |
 | :--- | :--- | :--- | :--- |
@@ -44,7 +50,7 @@ Los **Skills** (`SKILL.md`) extienden al agente con procedimientos paso a paso, 
 | [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) | **126,165 ⭐** (53K–62K installs) | Vocabulario de dirección visual con **24 comandos** (`bolder`, `quieter`, `polish`, `overdrive`, `critique`, `audit`) y **63 reglas deterministas anti-slop**. | Para auditar y pulir interfaces de juego antes de darlas por terminadas.<br>`npx skills add pbakaus/impeccable` |
 | [`leonxlnx/earshot`](https://github.com/leonxlnx/earshot) | **7,070 ⭐** (11.7K installs) | **Reemplaza conectores de audio de pago para SFX rápidos:** sintetiza efectos en código (CPU-only, 0 GB VRAM) y usa un modelo CLAP para puntuar si el sonido realmente suena como se pidió. | Para disparos, impactos, UI clicks, pasos y explosiones verificadas.<br>`npx skills add leonxlnx/earshot` |
 
-### F. ComfyUI Local y Referencia Arquitectónica (`virality-skills`)
+### G. ComfyUI Local y Referencia Arquitectónica (`virality-skills`)
 
 | Skill / Repositorio | Popularidad Verificada | Para qué sirve exactamente | Cuándo usarlo / Comando |
 | :--- | :--- | :--- | :--- |

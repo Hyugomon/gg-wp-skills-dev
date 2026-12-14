@@ -65,6 +65,7 @@
 - [ ] `CloudAI-X/threejs-skills` (Three.js r186+ / WebGPU / TSL)
 - [ ] `el4cteo/blender-skills` y `roble3/cc-blender-skill` (Blender 5.x, rigging y look-calibration)
 - [ ] `pixijs/pixijs-skills` y `phaserjs/phaser` (motores 2D web)
+- [ ] `cayden970207/nb3-pixel-character-craft` (RPG 2D Pixel Art puro "Zero Mixel" con Nano Banana 3 — Nivel 0, 0 GB VRAM, 12 Style Starters + maniquíes CC0 2-Bone IK)
 - [ ] `leonxlnx/taste-skill` y `pbakaus/impeccable` (dirección visual y reglas anti-slop UI/HUD)
 - [ ] `leonxlnx/earshot` (SFX en código CPU-only + puntuación auditiva CLAP)
 - [ ] `mckruz/comfyui-expert` (workflows API y depuración de ComfyUI)

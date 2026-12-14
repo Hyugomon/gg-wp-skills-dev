@@ -55,10 +55,10 @@ flowchart TD
 | :--- | :--- | :--- |
 | [`GEMINI.md`](./GEMINI.md) | Reglas obligatorias de sesión, política cero conectores de pago y mapa bajo demanda. | Se carga automáticamente al abrir el workspace en Antigravity. |
 | [`docs/01-requisitos-y-checklist.md`](./docs/01-requisitos-y-checklist.md) | Perfiles de hardware y checklist completo de runtimes, apps, ComfyUI, MCPs y skills. | Al preparar tu PC o crear tu `LOCAL_STATUS.md` privado. |
-| [`docs/02-skills-catalogo.md`](./docs/02-skills-catalogo.md) | Catálogo verificado de skills open-source (Three.js, Blender, Godot, PixiJS, UI, audio) + arquitectura de nuestros **4 skills propios**. | Al instalar o elegir qué skills activar según el juego. |
+| [`docs/02-skills-catalogo.md`](./docs/02-skills-catalogo.md) | Catálogo verificado de skills open-source (Three.js, Blender, Godot, PixiJS, RPG Pixel Art `nb3-pixel-character-craft`, UI, audio) + nuestros **4 skills propios**. | Al instalar o elegir qué skills activar según el juego. |
 | [`docs/03-mcps-y-herramientas-locales.md`](./docs/03-mcps-y-herramientas-locales.md) | Servidores MCP y modelos locales open-source (`TRELLIS.2`, `Hunyuan3D`, `UniRig`, `earshot`, `Stable Audio 3`, `ACE-Step 1.5`). | Al configurar `~/.gemini/config/mcp_config.json` o tu ComfyUI local. |
-| [`docs/04-pipelines-nanobanana3-y-flujos.md`](./docs/04-pipelines-nanobanana3-y-flujos.md) | Capacidades de **Nano Banana 3** (capas RGBA, `SVG_LAYERING`, depth/normals) y los **5 flujos de producción** (incluyendo texto sobre malla 3D y Web 3D estilo `XENOGUARD`). | Al empezar la producción técnica de un juego 2D, 2.5D o 3D. |
-| [`docs/05-como-trabajamos-y-formacion.md`](./docs/05-como-trabajamos-y-formacion.md) | Protocolo anti-slop, plantilla *Brief en 5 Bloques*, diccionario visual/game-feel, bancos CC0 y hoja de ruta en 3 fases. | Para dirigir al agente con precisión aunque no seas artista. |
+| [`docs/04-pipelines-nanobanana3-y-flujos.md`](./docs/04-pipelines-nanobanana3-y-flujos.md) | Capacidades de **Nano Banana 3** (capas RGBA, `SVG_LAYERING`, depth/normals) y los **6 flujos de producción** (incluyendo RPG 2D Pixel Art Zero-Mixel, texto sobre malla 3D y Web 3D estilo `XENOGUARD`). | Al empezar la producción técnica de un juego 2D, 2.5D o 3D. |
+| [`docs/05-como-trabajamos-y-formacion.md`](./docs/05-como-trabajamos-y-formacion.md) | Protocolo anti-slop, **Router de Estilo Gráfico → Skills**, plantilla *Brief en 5 Bloques*, diccionario visual y hoja de ruta en 3 fases. | Para dirigir al agente según el estilo gráfico deseado. |
 | [`templates/mcp_config.example.json`](./templates/mcp_config.example.json) | Plantilla lista de MCPs locales (`blender`, `comfyui`, `godot`). | Al enlazar Antigravity con tus herramientas locales. |
 
 ---
