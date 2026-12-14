@@ -59,25 +59,27 @@ Usar estos términos exactos le da instrucciones técnicas precisas al agente en
 
 ---
 
-## 5. Hoja de Ruta de Implementación (3 Fases sin Fricción)
+## 5. Hoja de Ruta de Implementación (3 Fases Adaptables a tu Equipo)
 
-### Fase 1 — Arranque Inmediato Web 2D / 2.5D / 3D *(~15 min, 0 apps pesadas nuevas)*
+### Fase 1 — Base Universal en Antigravity *(~15 min — funciona en cualquier PC/Mac desde 0 GB VRAM)*
 1. Instalar skills open-source verificados en `~/.agents/skills/`:
    - `gamedev-skills/awesome-gamedev-agent-skills`
    - `majidmanzarpour/threejs-game-skills` (`--skill '*' -a antigravity -g -y`)
    - `CloudAI-X/threejs-skills`
-   - `leonxlnx/taste-skill`, `pbakaus/impeccable` y `leonxlnx/earshot`
+   - `leonxlnx/taste-skill`, `pbakaus/impeccable` y `leonxlnx/earshot` (SFX en CPU, 0 GB VRAM)
    - `pixijs/pixijs-skills` y `phaserjs/phaser` (si harás juegos 2D web)
 2. Activar en Antigravity los plugins oficiales gratuitos: **Gemini API** y **Chrome DevTools**.
 3. Crear e instalar nuestros **4 skills propios** (`game-brief-interviewer`, `anti-slop-3d-gate`, `nanobanana-layered-rig-pipeline`, `game-visual-qa-loop`) en `~/.agents/skills/`.
 4. Ir marcando tu checklist en [01-requisitos-y-checklist.md](./01-requisitos-y-checklist.md) (o en tu `LOCAL_STATUS.md` privado).
 
-### Fase 2 — Fábrica 3D y Audio Local en GPU (12–16 GB VRAM) *(~30 min)*
-1. Instalar **Blender 5.1+ / 5.3** y `gltf-transform` CLI (`npm i -g @gltf-transform/cli`).
-2. Configurar **Blender MCP** (`ahujasid/blender-mcp` o Blender Lab MCP oficial) en `~/.gemini/config/mcp_config.json` e instalar `el4cteo/blender-skills` + `roble3/cc-blender-skill`.
-3. Instalar el add-on **`Kovname/nano-banana-render`** (y/o `Texture-Generator`) en Blender para proyectar texturas de Nano Banana 3 sobre mallas 3D.
-4. Conectar tu **ComfyUI** local (`<ruta-a-tu-comfyui>`) mediante **`artokun/comfyui-mcp`** + skill `mckruz/comfyui-expert`.
-5. Instalar en ComfyUI los flujos locales de **TRELLIS.2** / **Hunyuan3D 2.1** + **UniRig** (3D + Rigging a \$0) y **Stable Audio 3 (`Small-SFX`/`Small-Music`)** + **ACE-Step 1.5** + **`MW-ComfyUI_AudioTools`** (Audio a \$0).
+### Fase 2 — Upgrades Locales 3D y Audio *(Opcional según tu hardware)*
+- **Fase 2A — Blender + Texturizado Nano Banana 3 *(funciona en cualquier PC/Mac sin GPU potente)*:**
+  1. Instalar **Blender 5.1+ / 5.3** y `gltf-transform` CLI (`npm i -g @gltf-transform/cli`).
+  2. Configurar **Blender MCP** (`ahujasid/blender-mcp` o Blender Lab MCP oficial) en `~/.gemini/config/mcp_config.json` e instalar `el4cteo/blender-skills` + `roble3/cc-blender-skill`.
+  3. Instalar el add-on **`Kovname/nano-banana-render`** (0 VRAM local) y/o `Texture-Generator` en Blender para proyectar texturas de Nano Banana 3 sobre mallas 3D (o usar assets CC0 de Poly Haven / Quaternius + Mixamo).
+- **Fase 2B — ComfyUI 3D + Audio Local *(opcional si tienes GPU NVIDIA de 6–16+ GB VRAM)*:**
+  1. Conectar tu **ComfyUI** local (`<ruta-a-tu-comfyui>`) mediante **`artokun/comfyui-mcp`** + skill `mckruz/comfyui-expert`.
+  2. Instalar los flujos locales compatibles con tu VRAM: **ACE-Step 1.5** (4–8 GB) / **Stable Audio 3** para audio, y **TRELLIS.2** / **Hunyuan3D** + **UniRig** (12–16+ GB VRAM) para 3D y rigging a \$0.
 
 ### Fase 3 — Motor Nativo Desktop / Móvil *(Opcional según meta)*
 - **Ruta Indie / AI-First (recomendada):** Instalar **Godot 4.7+** y conectar **`hi-godot/godot-ai`** MCP.

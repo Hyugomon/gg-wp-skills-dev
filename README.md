@@ -2,6 +2,8 @@
 
 Kit abierto de reglas, skills, servidores MCP y pipelines operativos para construir videojuegos **2D, 2.5D y 3D** con calidad de estudio desde **Antigravity**, usando **Nano Banana 3** y herramientas **100% locales y open-source a \$0** (sin conectores de pago de terceros).
 
+> **Único requisito obligatorio: Antigravity.** Funciona en cualquier PC, laptop o Mac (incluso sin GPU dedicada) y escala automáticamente si además cuentas con Blender, ComfyUI o una GPU con VRAM disponible.
+
 ---
 
 ## Por qué existe este repositorio
@@ -10,7 +12,7 @@ Cuando le pides a un agente *"hazme un juego 3D de aventuras"* sin dirección vi
 
 **GGWP-SKILLS-DEV** resuelve esos cuatro bloqueos integrando:
 1. **Antigravity + Nano Banana 3** como motor creativo de moodboards, capas RGBA nativas, `SVG_LAYERING`, mapas de profundidad/normales y turnarounds ortográficos.
-2. **Stack 100% local y open-source (\$0)** sobre GPU de consumo (12–16 GB VRAM) con **ComfyUI** (**TRELLIS.2**, **Hunyuan3D**, **UniRig**, **Stable Audio 3**, **ACE-Step 1.5**), **Blender MCP** y **`earshot`**.
+2. **Stack 100% local, open-source (\$0) y adaptable a tu equipo:** desde **0 GB VRAM** (Three.js/PixiJS/Phaser + kits CC0 + `earshot` CPU-only + Blender) hasta generación local 3D/audio en **ComfyUI** si tienes GPU dedicada (**TRELLIS.2**, **Hunyuan3D**, **UniRig**, **Stable Audio 3**, **ACE-Step 1.5**).
 3. **Skills anti-slop y QA visual/auditivo autónomo** para que el agente entreviste antes de programar, critique capturas reales del juego y nunca entregue primitivas crudas.
 
 ---
@@ -22,10 +24,10 @@ flowchart TD
     IN["Idea del usuario + 1 a 3 referencias"] --> C1["Capa 1: Direccion Creativa (game-brief-interviewer + Moodboard Nano Banana 3)"]
     C1 -->|"Congela ART_BIBLE.md + GAME_DESIGN_BRIEF.md"| C2["Capa 2: Fabrica de Assets (100% Antigravity + Local)"]
 
-    subgraph C2["Capa 2: Produccion Multi-Modal a costo marginal 0"]
+    subgraph C2["Capa 2: Produccion Multi-Modal adaptable a tu equipo"]
         NB["Nano Banana 3 (Capas RGBA / SVG_LAYERING / Depth + Normals / Turnarounds)"]
-        L3D["ComfyUI Local 12-16 GB VRAM (TRELLIS.2 / Hunyuan3D 2.1 / UniRig)"]
-        AUD["Audio Local (earshot + Stable Audio 3 + ACE-Step 1.5)"]
+        L3D["3D Modular (Kits CC0 / Blender o ComfyUI Local si tienes GPU)"]
+        AUD["Audio Local (earshot CPU-only o Stable Audio 3 / ACE-Step 1.5)"]
     end
 
     C2 --> C3["Capa 3: Refinado DCC y Rigging (Blender MCP / Nano Banana Texture / Godot Skeleton2D / Rive)"]
@@ -39,10 +41,10 @@ flowchart TD
 
 ## Inicio Rápido
 
-1. **Clona o abre este repositorio en Antigravity** (o copia [`GEMINI.md`](./GEMINI.md) y [`docs/`](./docs) en la raíz de tu proyecto de videojuegos). Antigravity leerá `GEMINI.md` automáticamente en cada sesión nueva.
+1. **Único requisito obligatorio — abre este repositorio en Antigravity** (o copia [`GEMINI.md`](./GEMINI.md) y [`docs/`](./docs) en la raíz de tu proyecto de videojuegos). Antigravity leerá `GEMINI.md` automáticamente y detectará el nivel de tu máquina.
 2. *(Opcional recomendado)* Copia [`docs/01-requisitos-y-checklist.md`](./docs/01-requisitos-y-checklist.md) como `LOCAL_STATUS.md` en la raíz del repo. Ese archivo está en `.gitignore` para que puedas marcar tus propios `✅` y `⬜` y anotar rutas locales sin subir datos personales a Git.
-3. **Ejecuta la Fase 1 (Web 2D/2.5D/3D inmediato):** instala los skills open-source de [`docs/02-skills-catalogo.md`](./docs/02-skills-catalogo.md) en `~/.agents/skills/`.
-4. **Ejecuta la Fase 2 (Fábrica 3D y Audio Local):** instala Blender 5.1+ y conecta tus MCPs locales usando [`templates/mcp_config.example.json`](./templates/mcp_config.example.json) y [`docs/03-mcps-y-herramientas-locales.md`](./docs/03-mcps-y-herramientas-locales.md).
+3. **Ejecuta la Fase 1 (funciona en cualquier PC/Mac desde 0 GB VRAM):** instala los skills open-source de [`docs/02-skills-catalogo.md`](./docs/02-skills-catalogo.md) en `~/.agents/skills/`.
+4. **Ejecuta la Fase 2 *(Opcional según tu equipo)*:** instala Blender 5.1+ y/o conecta ComfyUI local usando [`templates/mcp_config.example.json`](./templates/mcp_config.example.json) y [`docs/03-mcps-y-herramientas-locales.md`](./docs/03-mcps-y-herramientas-locales.md).
 5. **Dirige al agente en 60 segundos:** usa la plantilla *Brief de Director en 5 Bloques* de [`docs/05-como-trabajamos-y-formacion.md`](./docs/05-como-trabajamos-y-formacion.md).
 
 ---

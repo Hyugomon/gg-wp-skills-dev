@@ -4,9 +4,9 @@
 
 En este stack **NO** utilizamos conectores o APIs de terceros de pago para 3D ni audio (quedan excluidos Meshy, ElevenLabs MCP, Hyper3D Rodin, Scenario cloud, GDAI de pago y Spine comercial).
 
-Toda la producción se apoya en dos pilares:
+Toda la producción se apoya en dos pilares (siendo **Antigravity el único requisito obligatorio**):
 1. **Antigravity + Nano Banana 3** (integrado para dirección visual, capas RGBA, SVG, depth/normals y turnarounds).
-2. **GPU local (12–16 GB VRAM recomendados) + software 100% local y open-source a \$0** (ComfyUI, Blender, `earshot`, Godot/Three.js/PixiJS).
+2. **Software 100% local y open-source a \$0 adaptado a tu equipo:** desde **0 GB VRAM** en CPU (Three.js/PixiJS/Godot + kits CC0 + `earshot` + Blender) hasta modelos 3D/audio locales en ComfyUI si cuentas con GPU de 6–16+ GB VRAM.
 
 ---
 
@@ -57,6 +57,9 @@ Usa la plantilla [`templates/mcp_config.example.json`](../templates/mcp_config.e
 ## 4. Herramientas Externas y Modelos Locales (Qué Hace Cada Uno)
 
 ### A. Suite 3D, Retopología, UVs y Texturizado con Nano Banana 3
+
+> [!TIP]
+> **¿No tienes GPU dedicada (0 GB VRAM, laptop o Mac)?** No te preocupes: combina modelos base CC0 de **Poly Haven / Quaternius / Kenney / Sketchfab** + **Blender** + **`Kovname/nano-banana-render`** (que proyecta texturas de Nano Banana 3 sin requerir VRAM local) + animaciones gratis de **Mixamo**. Los modelos locales de ComfyUI (`TRELLIS.2`, `Hunyuan3D`) son un extra opcional para quien sí tenga GPU de 6–16+ GB VRAM.
 
 | Herramienta / Repo | VRAM / Costo | Para qué sirve exactamente |
 | :--- | :--- | :--- |

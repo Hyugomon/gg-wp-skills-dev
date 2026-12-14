@@ -5,25 +5,30 @@
 
 ---
 
-## 1. Perfiles de Hardware Recomendados
+## 1. Requisito Único Obligatorio y Niveles Adaptativos por Hardware
 
-| Perfil | Qué puedes hacer | Hardware recomendado |
+> [!IMPORTANT]
+> **El único requisito obligatorio es Antigravity.** Todo el resto del stack es modular y se adapta automáticamente a la computadora que tengas (desde un portátil sin GPU dedicada hasta una estación de trabajo con GPU de 16+ GB VRAM).
+
+| Nivel | Equipo Necesario | Qué puedes hacer a costo \$0 |
 | :--- | :--- | :--- |
-| **Perfil Web 2D / 2.5D / 3D Ligero** | Juegos 2D/2.5D (PixiJS, Phaser, Godot 2D) y 3D en navegador con **Nano Banana 3** + shaders + kits PBR CC0. | Cualquier PC/Mac moderno (8–16 GB RAM, GPU integrada o dedicada). |
-| **Perfil Fábrica 3D + Audio Local (`\$0`)** | Todo lo anterior + generación **local** de mallas 3D (**TRELLIS.2**, **Hunyuan3D**), auto-rigging (**UniRig**), música (**ACE-Step 1.5**) y SFX (**Stable Audio 3**) en ComfyUI. | **GPU NVIDIA 12–16 GB VRAM** (ej. RTX 4060 Ti 16 GB, RTX 5060 Ti 16 GB, RTX 3090/4080+) y **32 GB RAM**. |
+| **Nivel 0 — Solo Antigravity** *(Base Universal)* | Cualquier PC, laptop o Mac (**0 GB VRAM**, 8–16 GB RAM, GPU integrada). | Juegos 2D/2.5D (PixiJS, Phaser) y 3D en navegador (Three.js) con **Nano Banana 3** (capas RGBA, SVG, depth/normals), kits 3D CC0 (Poly Haven / Kenney / Quaternius), **`earshot`** (SFX CPU-only) y QA visual en `browser`. |
+| **Nivel 1 — + Blender / Godot** *(PC/Mac estándar)* | PC o Mac sin GPU potente (**0–4 GB VRAM**). | Todo lo anterior + modelado/rigging en **Blender** (`Kovname/nano-banana-render` no requiere VRAM local), animaciones gratis de **Mixamo** y/o motor nativo **Godot 4.7+**. |
+| **Nivel 2A — IA Local Ligera** | GPU NVIDIA **6–8 GB VRAM** + 16–32 GB RAM. | Todo lo anterior + música local con **ACE-Step 1.5** (4–8 GB VRAM), variantes ligeras de **Hunyuan3D-mini** y SFX en **Stable Audio 3 Small**. |
+| **Nivel 2B — Fábrica 3D + Audio Local Completa** | GPU NVIDIA **12–16+ GB VRAM** + 32 GB RAM. | Generación local completa de mallas 3D PBR (**TRELLIS.2**, **Hunyuan3D 2.1/2.5**), auto-rigging 3D (**UniRig**) y audio local completo en **ComfyUI**. |
 
 ---
 
 ## 2. Runtimes y Aplicaciones Base
 
-- [ ] **Node.js / npm / npx** (para `npx skills`, juegos Web Three.js/PixiJS/Phaser y servidores MCP en Node).
-- [ ] **Python 3.10+ + Pillow** (`pip install pillow` para spritesheets, contact sheets, centrado de pivotes y SDK `google-genai`).
-- [ ] **uv / uvx** (para ejecutar servidores MCP en Python de forma aislada).
-- [ ] **FFmpeg** (conversión y normalización de audio `.wav`/`.ogg` y video/WebP).
-- [ ] **Git** (control de versiones y clonado de nodos/repos).
-- [ ] **`gltf-transform` CLI** (`npm i -g @gltf-transform/cli` — compresión Draco de `.glb`).
-- [ ] **ComfyUI** (instalación local en `<ruta-a-tu-comfyui>` para flujos 3D y audio).
-- [ ] **Blender 5.1+ / 5.3** (prioridad alta para 3D: retopología, UVs, Rigify, baking PBR y exportación `.glb`).
+- [ ] *(Recomendado base)* **Node.js / npm / npx** (para `npx skills`, juegos Web Three.js/PixiJS/Phaser y servidores MCP en Node).
+- [ ] *(Recomendado base)* **Python 3.10+ + Pillow** (`pip install pillow` para spritesheets, contact sheets, centrado de pivotes y SDK `google-genai`).
+- [ ] *(Opcional según MCPs)* **uv / uvx** (para ejecutar servidores MCP en Python de forma aislada).
+- [ ] *(Opcional multimedia)* **FFmpeg** (conversión y normalización de audio `.wav`/`.ogg` y video/WebP).
+- [ ] *(Recomendado)* **Git** (control de versiones y clonado de repos).
+- [ ] *(Opcional 3D Web)* **`gltf-transform` CLI** (`npm i -g @gltf-transform/cli` — compresión Draco de `.glb`).
+- [ ] *(Opcional Nivel 1+)* **Blender 5.1+ / 5.3** (retopología, UVs, Rigify, baking PBR, texturizado con Nano Banana 3 y exportación `.glb`).
+- [ ] *(Opcional Nivel 2A/2B)* **ComfyUI** (instalación local en `<ruta-a-tu-comfyui>` si cuentas con GPU dedicada para 3D/audio local).
 - [ ] *(Opcional motor nativo)* **Godot 4.7+** o **Unity 6**.
 - [ ] *(Opcional pixel art)* **Aseprite**.
 
@@ -31,24 +36,24 @@
 
 ## 3. Capacidades Nativas, Plugins y MCPs en Antigravity
 
-- [ ] **Subagente `image-generator`** (nativo en Antigravity con **Nano Banana**).
-- [ ] **Subagente `browser`** (nativo en Antigravity para QA visual y playtesting en vivo).
+- [ ] *(Obligatorio — ya incluido)* **Subagente `image-generator`** (nativo en Antigravity con **Nano Banana**).
+- [ ] *(Obligatorio — ya incluido)* **Subagente `browser`** (nativo en Antigravity para QA visual y playtesting en vivo).
 - [ ] *(Opcional UI)* MCPs de interfaz como `StitchMCP` o `pencil`.
-- [ ] **Plugin oficial `Gemini API`** (`antigravity-plugins-official/plugin/gemini-api`) para scripts avanzados con **Nano Banana 3** (`TRANSPARENT`, `SVG_LAYERING`, depth/normals) y **Genie 4**.
-- [ ] **Plugin oficial `Chrome DevTools`** (`antigravity-plugins-official/plugin/chrome-devtools-plugin`) para perfilado de FPS y consola WebGL/Canvas.
-- [ ] **MCP Blender:** [`ahujasid/blender-mcp`](https://github.com/ahujasid/blender-mcp) o [Blender Lab Official MCP](https://www.blender.org/lab/mcp-server/).
-- [ ] **MCP ComfyUI:** [`artokun/comfyui-mcp`](https://github.com/artokun/comfyui-mcp) apuntando a tu instancia local (`127.0.0.1:8188`).
+- [ ] *(Opcional SDK)* **Plugin oficial `Gemini API`** (`antigravity-plugins-official/plugin/gemini-api`) para scripts avanzados con **Nano Banana 3** (`TRANSPARENT`, `SVG_LAYERING`, depth/normals) y **Genie 4**.
+- [ ] *(Opcional WebGL)* **Plugin oficial `Chrome DevTools`** (`antigravity-plugins-official/plugin/chrome-devtools-plugin`) para perfilado de FPS y consola WebGL/Canvas.
+- [ ] *(Opcional Nivel 1+)* **MCP Blender:** [`ahujasid/blender-mcp`](https://github.com/ahujasid/blender-mcp) o [Blender Lab Official MCP](https://www.blender.org/lab/mcp-server/).
+- [ ] *(Opcional Nivel 2A/2B)* **MCP ComfyUI:** [`artokun/comfyui-mcp`](https://github.com/artokun/comfyui-mcp) apuntando a tu instancia local (`127.0.0.1:8188`).
 - [ ] *(Opcional motor nativo)* **MCP Godot:** [`hi-godot/godot-ai`](https://github.com/hi-godot/godot-ai) (o **MCP Unity:** `CoplayDev/unity-mcp`).
 - [ ] *(Opcional pixel art)* **MCP Aseprite:** [`diivi/aseprite-mcp`](https://github.com/diivi/aseprite-mcp).
 
 ---
 
-## 4. Nodos Locales en ComfyUI y Add-ons de Blender
+## 4. Nodos Locales en ComfyUI y Add-ons de Blender *(Opcionales según Nivel)*
 
-- [ ] **Image-to-3D Local (12–16 GB VRAM):** [`microsoft/TRELLIS.2`](https://github.com/microsoft/TRELLIS.2) y/o [`Tencent-Hunyuan/Hunyuan3D-2`](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) (wrappers FP16 / Kijai).
-- [ ] **Auto-Rigging 3D Local:** [`VAST-AI-Research/UniRig`](https://github.com/VAST-AI-Research/UniRig).
-- [ ] **Audio Local en ComfyUI:** `MixLabPro/comfyui-sound-lab` + **Stable Audio 3 (`Small-SFX` / `Small-Music`)** + **ACE-Step 1.5** + `MW-ComfyUI_AudioTools`.
-- [ ] **Texturizado de Mallas 3D con Nano Banana 3 en Blender:** [`Kovname/nano-banana-render`](https://github.com/Kovname/nano-banana-render) (BYOK) y/o [`SergioDeIscarValera/Texture-Generator`](https://github.com/SergioDeIscarValera/Texture-Generator); utilidad [`xikhar/playbanana3`](https://github.com/xikhar/playbanana3) para escenas 3D desde mapas de Nano Banana 3.
+- [ ] *(Nivel 2B — 12–16+ GB VRAM)* **Image-to-3D Local:** [`microsoft/TRELLIS.2`](https://github.com/microsoft/TRELLIS.2) y/o [`Tencent-Hunyuan/Hunyuan3D-2`](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) (wrappers FP16 / Kijai; `Hunyuan3D-mini` como opción ligera para 6–8 GB VRAM).
+- [ ] *(Nivel 2B — 12–16+ GB VRAM)* **Auto-Rigging 3D Local:** [`VAST-AI-Research/UniRig`](https://github.com/VAST-AI-Research/UniRig).
+- [ ] *(Nivel 2A/2B — 4–16 GB VRAM)* **Audio Local en ComfyUI:** `MixLabPro/comfyui-sound-lab` + **Stable Audio 3 (`Small-SFX` / `Small-Music`)** + **ACE-Step 1.5** (4–8 GB VRAM) + `MW-ComfyUI_AudioTools`.
+- [ ] *(Nivel 1 — 0 GB VRAM local)* **Texturizado de Mallas 3D con Nano Banana 3 en Blender:** [`Kovname/nano-banana-render`](https://github.com/Kovname/nano-banana-render) (BYOK) y/o [`SergioDeIscarValera/Texture-Generator`](https://github.com/SergioDeIscarValera/Texture-Generator); utilidad [`xikhar/playbanana3`](https://github.com/xikhar/playbanana3) para escenas 3D desde mapas de Nano Banana 3.
 
 ---
 

@@ -54,7 +54,7 @@ flowchart LR
     NB --> R3["Flujo C: 2D / 2.5D Capas + Rigging"]
     NB --> R4["Flujo D: Hibrido 3D-a-2D (Hades / HD-2D)"]
 
-    R1 --> C3D["ComfyUI Local: TRELLIS.2 / Hunyuan3D + UniRig"]
+    R1 --> C3D["3D: Kits CC0 / Blender o ComfyUI Local (si hay GPU)"]
     R2 --> BLP["Blender MCP: UV Unwrap + Proyeccion Nano Banana + Bake"]
     C3D --> BL["Blender MCP: Limpieza + LODs + .glb Draco"]
     BLP --> BL
@@ -85,10 +85,9 @@ flowchart LR
 1. **Brief y Moodboard (`game-brief-interviewer`):** Definimos cámara, referentes y generamos moodboard con Nano Banana 3 → congelamos `ART_BIBLE.md`.
 2. **Loop jugable primero (`threejs-game-director`):** Vite + TypeScript + Three.js (`r187`), controles responsivos, lógica de oleadas/física y placeholders temporales solo para probar el ritmo.
 3. **Reemplazo de cubos por `.glb` reales (`anti-slop-3d-gate`):**
-   - Nano Banana 3 genera turnarounds ortográficos (frente/lado/espalda, fondo `TRANSPARENT`, luz plana neutra) de héroes, enemigos y torres.
-   - **ComfyUI local (GPU 12–16 GB VRAM)** convierte esas vistas a malla 3D texturizada con **TRELLIS.2** o **Hunyuan3D 2.1/2.5**.
-   - **UniRig** (local) o **Mixamo** (gratis) añade el esqueleto y animaciones (*idle, walk, attack*).
-   - **Blender MCP** limpia geometría, optimiza polígonos y exporta `.glb` comprimido con Draco (`gltf-transform`).
+   - *Ruta universal (0 GB VRAM / cualquier PC o Mac):* toma modelos base CC0 (Quaternius, Poly Haven, Sketchfab) o mallas limpias en **Blender MCP**, proyecta encima texturas generadas con **Nano Banana 3** (`Kovname/nano-banana-render`, sin VRAM local) y añade animaciones humanoides gratis de **Mixamo**.
+   - *Ruta con GPU dedicada (opcional, 6–16+ GB VRAM):* **Nano Banana 3** genera turnarounds ortográficos (frente/lado/espalda, fondo `TRANSPARENT`, luz plana neutra) → **ComfyUI local** los convierte a malla 3D texturizada con **TRELLIS.2** o **Hunyuan3D** → **UniRig** añade esqueleto y pesos.
+   - En ambas rutas, **Blender MCP** limpia geometría, optimiza polígonos y exporta `.glb` comprimido con Draco (`gltf-transform`).
 4. **Iluminación, Shaders y VFX (`threejs-aaa-graphics-builder` + `threejs-aaa-vfx-builder`):** HDRI/IBL de Poly Haven, rim lighting, bloom selectivo, fisuras emisivas, partículas suaves y contact shadows.
 5. **HUD Web Ultra Nítido (`taste-skill` + `impeccable` + Nano Banana `SVG_LAYERING`):** Menús, tarjetas, barras y mapa galáctico en HTML/CSS/SVG sobre el canvas WebGL.
 6. **Audio Local (`earshot` + ComfyUI):** SFX de disparos, impactos y UI en `earshot` (verificados con CLAP) + música/ambientes en `ACE-Step 1.5` / `Stable Audio 3`.
@@ -129,9 +128,9 @@ Este flujo resuelve exactamente cómo usar **Nano Banana 3 para "pintar" encima 
 
 ## 7. Flujo E — Audio y "Game Feel" 100% Local
 
-1. **SFX inmediatos (`earshot`):** Para disparos, golpes, monedas, pasos o clicks de HUD, el agente genera SFX procedurales en código (0 GB VRAM) y los evalúa automáticamente con **CLAP** para garantizar que suenan bien.
-2. **SFX complejos y ambientes (`Stable Audio 3 Small-SFX`):** Disparado en ComfyUI local vía `artokun/comfyui-mcp` para explosiones, hechizos o atmósferas estéreo.
-3. **Música / OST (`ACE-Step 1.5`):** Loops musicales por bioma o fase de jefe en ComfyUI (4–8 GB VRAM).
+1. **SFX universales en cualquier equipo (`earshot` — CPU-only, 0 GB VRAM):** Para disparos, golpes, monedas, pasos o clicks de HUD, el agente genera SFX procedurales en código sin necesitar GPU y los evalúa automáticamente con **CLAP** para garantizar que suenan bien.
+2. **SFX complejos y ambientes *(opcional con GPU)* (`Stable Audio 3 Small-SFX`):** Disparado en ComfyUI local vía `artokun/comfyui-mcp` para explosiones, hechizos o atmósferas estéreo.
+3. **Música / OST *(opcional, 4–8 GB VRAM)* (`ACE-Step 1.5`):** Loops musicales por bioma o fase de jefe en ComfyUI.
 4. **Mastering automático:** Cadena en `MW-ComfyUI_AudioTools` + `ffmpeg` para normalizar volumen (LUFS), recortar silencios y exportar `.ogg`/`.wav` listos para el motor.
 
 ---
