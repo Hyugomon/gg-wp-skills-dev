@@ -41,9 +41,10 @@
 - [ ] *(Opcional UI)* MCPs de interfaz como `StitchMCP` o `pencil`.
 - [ ] *(Opcional SDK)* **Plugin oficial `Gemini API`** (`antigravity-plugins-official/plugin/gemini-api`) para scripts avanzados con **Nano Banana 3** (`TRANSPARENT`, `SVG_LAYERING`, depth/normals) y **Genie 4**.
 - [ ] *(Opcional WebGL)* **Plugin oficial `Chrome DevTools`** (`antigravity-plugins-official/plugin/chrome-devtools-plugin`) para perfilado de FPS y consola WebGL/Canvas.
-- [ ] *(Opcional Nivel 1+)* **MCP Blender:** [`ahujasid/blender-mcp`](https://github.com/ahujasid/blender-mcp) o [Blender Lab Official MCP](https://www.blender.org/lab/mcp-server/).
+- [ ] *(Opcional Nivel 1+)* **MCP Blender:** [`ahujasid/mcp-for-blender`](https://github.com/ahujasid/mcp-for-blender) *(antes `blender-mcp`, ejecutar `uvx mcp-for-blender setup` — sin habilitar Premium)* o [Blender Lab Official MCP](https://www.blender.org/lab/mcp-server/).
 - [ ] *(Opcional Nivel 2A/2B)* **MCP ComfyUI:** [`artokun/comfyui-mcp`](https://github.com/artokun/comfyui-mcp) apuntando a tu instancia local (`127.0.0.1:8188`).
 - [ ] *(Opcional motor nativo)* **MCP Godot:** [`hi-godot/godot-ai`](https://github.com/hi-godot/godot-ai) (o **MCP Unity:** `CoplayDev/unity-mcp`).
+- [ ] *(Opcional Roblox)* **Roblox Studio Built-in MCP** (Quick Connect → Antigravity) y/o [`Chrrxs/robloxstudio-mcp`](https://github.com/Chrrxs/robloxstudio-mcp).
 - [ ] *(Opcional pixel art)* **MCP Aseprite:** [`diivi/aseprite-mcp`](https://github.com/diivi/aseprite-mcp).
 
 ---
@@ -54,6 +55,7 @@
 - [ ] *(Nivel 2B — 12–16+ GB VRAM)* **Auto-Rigging 3D Local:** [`VAST-AI-Research/UniRig`](https://github.com/VAST-AI-Research/UniRig).
 - [ ] *(Nivel 2A/2B — 4–16 GB VRAM)* **Audio Local en ComfyUI:** `MixLabPro/comfyui-sound-lab` + **Stable Audio 3 (`Small-SFX` / `Small-Music`)** + **ACE-Step 1.5** (4–8 GB VRAM) + `MW-ComfyUI_AudioTools`.
 - [ ] *(Nivel 1 — 0 GB VRAM local)* **Texturizado de Mallas 3D con Nano Banana 3 en Blender:** [`Kovname/nano-banana-render`](https://github.com/Kovname/nano-banana-render) (BYOK) y/o [`SergioDeIscarValera/Texture-Generator`](https://github.com/SergioDeIscarValera/Texture-Generator); utilidad [`xikhar/playbanana3`](https://github.com/xikhar/playbanana3) para escenas 3D desde mapas de Nano Banana 3.
+- [ ] *(Nivel 1 — 0 GB VRAM, \$0 standalone)* **Materiales PBR, VFX y Terrenos:** [`RodZill4/material-maker`](https://github.com/RodZill4/material-maker) (texturas procedurales por nodos), [`effekseer/Effekseer`](https://github.com/effekseer/Effekseer) (partículas 2D/3D) y, en Godot 4, [`TokisanGames/Terrain3D`](https://github.com/TokisanGames/Terrain3D) / [`Zylann/godot_voxel`](https://github.com/Zylann/godot_voxel).
 
 ---
 
@@ -61,15 +63,17 @@
 
 ### Open-Source Verificados
 - [ ] `gamedev-skills/awesome-gamedev-agent-skills` (núcleo multi-motor + router)
-- [ ] `majidmanzarpour/threejs-game-skills` (10 skills Web 3D + QA Playwright)
-- [ ] `CloudAI-X/threejs-skills` (Three.js r186+ / WebGPU / TSL)
-- [ ] `el4cteo/blender-skills` y `roble3/cc-blender-skill` (Blender 5.x, rigging y look-calibration)
+- [ ] `majidmanzarpour/threejs-game-skills` + `CloudAI-X/threejs-skills` + *(opcional)* `openai/plugins` (`plugins/game-studio`) (Web 3D/2D y WebGPU/TSL)
+- [ ] `el4cteo/blender-skills` + `roble3/cc-blender-skill` *(+ opcional `scenario-blender-expert` local MIT)* (Blender 5.x, rigging y look-calibration)
 - [ ] `pixijs/pixijs-skills` y `phaserjs/phaser` (motores 2D web)
-- [ ] `cayden970207/nb3-pixel-character-craft` (RPG 2D Pixel Art puro "Zero Mixel" con Nano Banana 3 — Nivel 0, 0 GB VRAM, 12 Style Starters + maniquíes CC0 2-Bone IK)
-- [ ] `leonxlnx/taste-skill` y `pbakaus/impeccable` (dirección visual y reglas anti-slop UI/HUD)
+- [ ] `cayden970207/nb3-pixel-character-craft` (RPG 2D Pixel Art puro "Zero Mixel" con Nano Banana 3 — Nivel 0, 0 GB VRAM) *(+ opcional CLI local C/D/E de `aldegad/sprite-gen`)*
+- [ ] `leonxlnx/taste-skill`, `pbakaus/impeccable` y *(opcional UI nativa)* `guiguiyan930-source/game-ui-design-workflow` (dirección visual, anti-slop y 9-slice/Atlas)
 - [ ] `leonxlnx/earshot` (SFX en código CPU-only + puntuación auditiva CLAP)
 - [ ] `mckruz/comfyui-expert` (workflows API y depuración de ComfyUI)
-- [ ] *(Opcional Unity)* `unity-technologies/skills`
+- [ ] *(Opcional Narrativa / VN / FMV)* `zenstory-ai/novel-to-game`
+- [ ] *(Opcional Godot 4.7/4.8+)* `jame581/GodotPrompter` + `thedivergentai/Game-Dev-Agentic-Skills/skills/godot-master` *(NUNCA `--all`)*
+- [ ] *(Opcional Roblox)* `MSayib/roblox-dev-skill` + `TabooHarmony/roblox-brain` (v3)
+- [ ] *(Opcional Unity / UE5 / Bevy)* `unity-technologies/skills` · `quodsoler/unreal-engine-skills` · `Game-Dev-Agentic-Skills/skills/bevy-master` *(+ solo Expert Tools MIT locales de `scenario-labs/skills` según motor, sin Scenario Cloud MCP)*
 
 ### Skills Propios del Estudio (`Antigravity Game Studio Pack`)
 - [ ] `game-brief-interviewer`

@@ -13,12 +13,14 @@ description: "Reglas e índice del stack de videojuegos 2D/2.5D/3D (Antigravity 
    - Antes de producir assets finales o código complejo, genera un moodboard rápido con **Nano Banana 3** si aporta claridad y congela `ART_BIBLE.md` + `GAME_DESIGN_BRIEF.md`.
 2. **100% Antigravity + Nano Banana 3 + Local / Open-Source (CERO conectores de pago de terceros):**
    - **Único requisito obligatorio:** **Antigravity**. Todo lo demás (Blender, ComfyUI, GPU dedicada, Godot/Unity) es modular y opcional según el equipo del usuario.
-   - **Prohibido** proponer, instalar o depender de conectores de pago de terceros (como Meshy, ElevenLabs MCP, Hyper3D Rodin, Scenario cloud, GDAI de pago o Spine comercial).
+   - **Prohibido** proponer, instalar o depender de conectores de pago de terceros (como Meshy, ElevenLabs MCP, Hyper3D Rodin, Scenario Cloud MCP, Magnific MCP, Tripo/World Labs de pago, GDAI de pago o Spine comercial). Si un repo mixto incluye utilidades locales open-source **\$0** (p. ej. *Expert Tools* MIT de `scenario-labs/skills`, CLI local C/D/E de `aldegad/sprite-gen` o Poly Haven/Poly Pizza en `mcp-for-blender`), usa solo ese subconjunto local.
    - Todo se resuelve con **Nano Banana 3** (integrado en Antigravity vía `image-generator` / Gemini) y nuestro stack local/open-source a **\$0**.
-3. **Iteración modular por hitos (nunca one-shot monolítico):**
+3. **Anti-Context-Storm y activación explícita de skills:**
+   - **Nunca** instales `--all` en packs de 100+ skills (`Game-Dev-Agentic-Skills`, `scenario-labs/skills`): empieza con las 3 piezas esenciales del motor/género activo (ver `docs/06`), lee explícitamente el `SKILL.md` aplicable antes de escribir código y declara qué skills cargaste.
+4. **Iteración modular por hitos (nunca one-shot monolítico):**
    - Construye por fases verificables: `Loop jugable base` → `Dirección de arte, iluminación y shaders` → `Assets reales (capas RGBA / .glb riggeados)` → `HUD pulido` → `Audio local` → `QA visual`.
-4. **Bucle de QA visual obligatorio (prohibido entregar a ciegas):**
-   - Abre siempre el juego web con el subagente `browser` (o inspecciona renders de viewport en Blender/Godot), captura **Menú, Gameplay, Combate/VFX y HUD**, corrige errores de consola, recortes o estética pobre, y solo entonces entrega el resultado.
+5. **Bucle de QA visual obligatorio (prohibido entregar a ciegas):**
+   - Abre siempre el juego web con el subagente `browser` (o inspecciona renders de viewport en Blender/Godot/Studio), captura **Menú, Gameplay, Combate/VFX y HUD**, valida al menos una ruta de fallo además de 0 errores en consola y solo entonces entrega el resultado.
 
 ## Adaptación Automática al Hardware del Usuario
 
@@ -40,4 +42,5 @@ Consulta solo los archivos relevantes según la tarea de la sesión:
 - [docs/03-mcps-y-herramientas-locales.md](./docs/03-mcps-y-herramientas-locales.md) — MCPs y herramientas locales/open-source a \$0.
 - [docs/04-pipelines-nanobanana3-y-flujos.md](./docs/04-pipelines-nanobanana3-y-flujos.md) — Flujos completos con Nano Banana 3 (capas RGBA, SVG, depth/normals, texturizado sobre malla 3D, 3D local, audio y caso `XENOGUARD`).
 - [docs/05-como-trabajamos-y-formacion.md](./docs/05-como-trabajamos-y-formacion.md) — Protocolo anti-slop, plantilla *Brief en 5 Bloques*, diccionario visual/game-feel y hoja de ruta en 3 fases.
+- [docs/06-auditoria-ecosistema-y-ranking.md](./docs/06-auditoria-ecosistema-y-ranking.md) — Auditoría verificada (11 fuentes X + 56 repos GitHub), ranking S/A/B/C, comparativas y 10 blueprints de stack completo por género.
 - [templates/mcp_config.example.json](./templates/mcp_config.example.json) — Plantilla lista de `~/.gemini/config/mcp_config.json`.

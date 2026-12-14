@@ -54,6 +54,8 @@ flowchart LR
     NB --> R3["Flujo C: 2D / 2.5D Capas + Rigging"]
     NB --> R4["Flujo D: Hibrido 3D-a-2D (Hades / HD-2D)"]
     NB --> R5["Flujo F: RPG 2D Pixel Art Zero-Mixel (nb3-pixel-character-craft)"]
+    NB --> R6["Flujo G: Roblox Studio (Studio MCP + Rojo/Luau)"]
+    NB --> R7["Flujo H: Novela / Guion a Juego (novel-to-game)"]
 
     R1 --> C3D["3D: Kits CC0 / Blender o ComfyUI Local (si hay GPU)"]
     R2 --> BLP["Blender MCP: UV Unwrap + Proyeccion Nano Banana + Bake"]
@@ -67,12 +69,17 @@ flowchart LR
     RIG2D --> ENG2D["Godot 2D / PixiJS / Phaser 4"]
     R5 --> PXS["extract_nb3_strip + assemble_sheet (Auto-Mirror + Gait QC)"]
     PXS --> ENG2D
+    R6 --> RBLX["Rojo + luau-lsp + ProfileStore + Playtest MCP"]
+    R7 --> NOV["SOURCE_BIBLE + GAME_DESIGN + Blind-Playtest QA"]
 
     AUD["Flujo E: Audio Local (earshot + Stable Audio 3 + ACE-Step 1.5)"] --> ENG3D
     AUD --> ENG2D
+    AUD --> NOV
 
     ENG3D --> QA["QA Visual en browser / Viewport (< 8/10 repite)"]
     ENG2D --> QA
+    RBLX --> QA
+    NOV --> QA
 ```
 
 ---
@@ -115,9 +122,19 @@ Este flujo resuelve exactamente cómo usar **Nano Banana 3 para "pintar" encima 
 ## 5. Flujo C — Juego 2D / 2.5D HD-2D por Capas + Rigging
 
 1. **Arte por capas en Nano Banana 3:** Genera escenarios y personajes con `background="TRANSPARENT"` y descomposición en 3–6 capas (cielo, fondo lejano, plano jugable, personaje por piezas, primer plano). Extrae también **depth map** y **normal map** para iluminación en tiempo real, más `SVG_LAYERING` para el HUD.
-2. **Normalización determinista (Python + Pillow):** `nanobanana-layered-rig-pipeline` recorta bordes vacíos, alinea pivotes de articulación, agrega padding de seguridad y empaqueta sprite atlases sin sangrado.
+2. **Normalización determinista (Python + Pillow / CLI local):** `nanobanana-layered-rig-pipeline` recorta bordes vacíos, alinea pivotes de articulación, agrega padding de seguridad y empaqueta sprite atlases sin sangrado. Opcionalmente, puedes aplicar utilidades locales **C/D/E** de `aldegad/sprite-gen` (`cutout`, `curation` con animación `Breathe`, `recolor`, `shadow`, `background-tile`, `export-aseprite`).
 3. **Rigging y Animación 2D:** Importa las piezas en **Godot `Skeleton2D` + IK** (o **Rive** para elementos vectoriales/UI reactivos) para animar respiración, ataque, retroceso y telas con física suave.
 4. **Render e iluminación:** En **Godot 2D** o **PixiJS / Phaser**, aplica el normal map al shader del sprite y coloca las capas de fondo en planos Z para efecto paralaje **HD-2D**.
+
+### Patrón Avanzado *The Cursed Abbey* con Nano Banana 3 a \$0 (Sin Magnific MCP)
+
+Las técnicas de producción del flujo de `@techhalla` funcionan al **100% gratis (`$0`)** usando capacidades nativas de Nano Banana 3 + **Depth Anything 3 local** (resumen completo en [`06-auditoria-ecosistema-y-ranking.md`](./06-auditoria-ecosistema-y-ranking.md)):
+
+- **Outpainting panorámico `8:1 4K` sin costuras:** pega el último cuarto de la zona anterior en el lado izquierdo de un lienzo negro (`#000000`) y pide a NB3 mantener intacto ese cuarto izquierdo rellenando solo el área negra (si pasas solo referencia sin lienzo negro, redibuja toda la zona y rompe el empalme).
+- **Paralaje automático por mediana de profundidad:** combina la descomposición en 3–8 capas + mapa de profundidad de NB3 / **Depth Anything 3** y calcula en código la profundidad mediana de cada capa (`FAR ×0.86`, `PLAY ×1.00`, `FG ×1.28`) sin enmascarado manual.
+- **Mapa semántico de colisión `1:1`:** genera sobre el fondo un mapa plano sin degradados (`#00FF00` suelo caminable, `#0000FF` agua/foso, `#FF0000` sólido, `#FFFF00` primer plano, `#FFFFFF` fuego/luz, `#00FFFF` humo) para que el motor lea directamente zonas pisables y obstáculos.
+- **Fuego/VFX sobre negro puro `#000000`:** usa negro puro en llamas, chispas y magia (fusión aditiva sin halos magenta).
+- **Puppet rig `1:1`, loot equipable y HUD vacío `#FF00FF`:** para piezas articuladas usa `"aligned 1:1, same size, framing and scale"` + `"complete where the arms hid it"`; para equipamiento intercambia piezas manteniendo las juntas fijas; para orbes HUD ordena vaciar el cristal a `#FF00FF` puro y anima el fluido por shader/código.
 
 ---
 
@@ -176,7 +193,7 @@ Este flujo resuelve exactamente cómo usar **Nano Banana 3 para "pintar" encima 
      --emit-meta
    ```
    - `assemble_sheet.py` espeja automáticamente `NW/W/SW` desde `NE/E/SE` (`iso8`, ahorra 37.5%) o `W` desde `E` (`topdown4`), y reporta métricas reales (`floatingFootRows`, `maxBobSpanPx`, `maxNeckShearPx`, `maxHatTipWobblePx`, `maxHeadPixelBoilPct`).
-   - **Regla `--lock-head`:** mantenerlo **apagado** en `studio_64` y `heroic_128` para conservar movimiento orgánico de columna; activarlo **solo** en `chibi_32` o `cozy_48` con sombreros grandes si hay *pixel boiling* (reduce el hervido de ~28% a <3% y el jitter superior a `0.0px`).
+   - **Regla `--lock-head` (v1.2 `tools/stabilize_strip.py`):** mantenerlo **apagado** en `studio_64` y `heroic_128` para conservar movimiento orgánico de columna; activarlo **solo** en `chibi_32` o `cozy_48` con sombreros grandes si hay *pixel boiling* (reduce el hervido de 28.38% a 2.96% y el jitter superior a `0.0px`). Siguiendo el mismo patrón de `SKILL.md` también puedes definir acciones personalizadas.
 
 ### Pueblos Vivos (`14 acciones cotidianas CC0`) y Regla `propScope`
 - El skill incluye 14 bucles de 4 frames (`uni_chat`, `uni_argue`, `uni_happy`, `uni_bow_greet`, `uni_wave_beckon`, `uni_toast_tea`, `uni_eat_bowl`, `uni_snack`, `uni_sleep_bed`, `uni_nap_desk`, etc.) que cuestan **1–2 llamadas** por personaje.
@@ -188,13 +205,35 @@ Este flujo resuelve exactamente cómo usar **Nano Banana 3 para "pintar" encima 
 
 ---
 
-## 9. Qué Motor Elegir Según el Proyecto
+## 9. Flujo G — Juego en Roblox Studio con Agentes IA
+
+1. **Base de proyecto y skills:** parte de [`frrazer/roblox-game-boilerplate`](https://github.com/frrazer/roblox-game-boilerplate) (`rojo`, `rokit`, `wally`, `luau-lsp`, `selene`, `StyLua`, `ProfileStore`, `blink`) e instala **`MSayib/roblox-dev-skill` + `TabooHarmony/roblox-brain` (v3)** con activación explícita en `AGENTS.md`/`CLAUDE.md`.
+2. **Conexión MCP en vivo:** activa **Roblox Studio Built-in MCP** (*Quick Connect → Antigravity*, 41 tools en Studio `0.749`) y añade [`Chrrxs/robloxstudio-mcp`](https://github.com/Chrrxs/robloxstudio-mcp) cuando necesites `multiplayer_playtest`, `breakpoints` o `capture_micro_profiler`.
+3. **Reglas de prompting y construcción:**
+   - Exige **dimensiones exactas en *studs*** en cada descripción de escenario (`generate_procedural_model` necesita referencias claras respecto a un personaje de ~5 *studs*).
+   - Pide **1 mecánica por turno**, valida tipos con `luau-lsp --!strict` y corre `selene` antes de abrir Studio; toda economía y `ProcessReceipt` corre exclusivamente en servidor.
+   - Usa **R15** (`Prompt-to-Avatar`) para avatares compatibles con el tramo superior de monetización y realiza QA con `Playtest Agent` **más** una prueba de ruta de fallo (compra sin fondos + rejoin para verificar persistencia en `ProfileStore`).
+
+---
+
+## 10. Flujo H — Novela o Guion a Juego Jugable (`novel-to-game`)
+
+1. **Extracción canónica (`SOURCE_BIBLE.md`):** [`zenstory-ai/novel-to-game`](https://github.com/zenstory-ai/novel-to-game) lee la obra o guion completo y separa hechos verificados por capítulo de inventos nuevos.
+2. **Diseño validado:** compara direcciones jugables, descarta adaptaciones que rompan el conflicto central y congela `CONCEPT.md` + `GAME_DESIGN.md`.
+3. **Producción de arte y motor:** combina retratos/escenarios/SVG de **Nano Banana 3** + `guiguiyan930-source/game-ui-design-workflow` + `earshot` en **Web (Phaser/Three.js)** o **Godot (`GodotPrompter` + Popochiu/Dialogue Manager)**.
+4. **Blind-Playtest QA:** ejecuta una sesión aislada sin leer el código fuente desde la pantalla de título (`qa/playtest-report.md` + `qa/verification.json`) para detectar bloqueos de progresión o diálogos confusos.
+
+---
+
+## 11. Qué Motor Elegir Según el Proyecto
 
 | Objetivo | Motor Recomendado | Por qué |
 | :--- | :--- | :--- |
-| **RPG 2D Pixel Art puro (Top-Down 4-dir o Isométrico 8-dir estilo *Witchbrook* / *Stardew* / *Sea of Stars*)** | **Godot 4.7+** o **Phaser 3/4 / PixiJS** + `cayden970207/nb3-pixel-character-craft` | Nivel 0 (0 GB VRAM), Y-sorting 2.5D limpio, escalado entero sin *mixels* y anclaje exacto `foot_y`. |
-| :--- | :--- | :--- |
-| **Prototipo o juego 3D rápido en navegador, dioramas, Tower Defense, cartas 3D** | **Three.js (`r187`) + `.glb` locales + HUD HTML/CSS** | Máxima velocidad de iteración en Antigravity, UI web nítida y QA en vivo con `browser` + Chrome DevTools. |
-| **Juego 2D / 2.5D en navegador con capas RGBA y rigging ligero** | **PixiJS** (o **Phaser 4.2** para arcade) | WebGL/WebGPU rápido, soporta Rive y shaders de normales sobre capas de Nano Banana 3. |
-| **Juego indie completo multiplataforma (PC / Steam / Móvil / Web)** | **Godot 4.7+ + `hi-godot/godot-ai`** | Gratis, ligero, escenas `.tscn` en texto plano legibles por IA, `Skeleton2D` nativo y exportación completa. |
-| **Proyecto comercial grande 3D/móvil orientado a ecosistema Unity** | **Unity 6 + `CoplayDev/unity-mcp`** | Estándar de industria móvil/consola cuando necesites sus paquetes específicos. |
+| **RPG 2D Pixel Art puro (Top-Down 4-dir o Isométrico 8-dir estilo *Witchbrook* / *Stardew* / *Sea of Stars*)** | **Godot 4.8+** o **Phaser 3/4 / PixiJS** + `cayden970207/nb3-pixel-character-craft` | Nivel 0 (0 GB VRAM), Y-sorting 2.5D limpio, escalado entero sin *mixels* y anclaje exacto `foot_y`. |
+| **Prototipo o juego 3D rápido en navegador, dioramas, Tower Defense, cartas 3D** | **Three.js (`r187`) + `.glb` locales + `rapier` + HUD HTML/CSS** | Máxima velocidad de iteración en Antigravity, UI web nítida y QA en vivo con `browser` + Chrome DevTools + Playwright. |
+| **Juego 2D / 2.5D en navegador con capas RGBA y rigging ligero** | **PixiJS** (o **Phaser 4.2** para arcade) + **Colyseus** *(si hay multijugador)* | WebGL/WebGPU rápido, soporta Rive, shaders de normales y salas multijugador Node.js. |
+| **Juego indie completo multiplataforma (PC / Steam / Móvil / Web)** | **Godot 4.8+ + `GodotPrompter` + `hi-godot/godot-ai`** | Gratis, ligero, escenas `.tscn` en texto plano legibles por IA, `Skeleton2D`, Jolt Physics integrado y exportación completa. |
+| **Juego comercial en Roblox / publicación social rápida** | **Roblox Studio + Built-in MCP + `MSayib/roblox-dev-skill` + `roblox-brain` v3** | Distribución inmediata, Rojo + Luau `--!strict`, `ProfileStore` y playtest en vivo sin servidor propio. |
+| **Novela visual, juego narrativo, FMV o RPG por turnos desde texto** | **Web / Godot (`novel-to-game` + `game-ui-design-workflow`)** | Garantiza fidelidad de historia (`SOURCE_BIBLE`), UI coherente y blind-playtest automático. |
+| **Proyecto comercial grande 3D/móvil orientado a ecosistema Unity** | **Unity 6.3 + `CoplayDev/unity-mcp` + `Unity-Technologies/skills`** | Estándar de industria móvil/consola cuando necesites sus paquetes específicos. |
+| **Proyecto AAA / C++ de alto rendimiento o ECS en Rust** | **Unreal Engine 5.8 (`quodsoler/unreal-engine-skills`)** o **Bevy 0.20+ (`bevy-master`)** | APIs verificadas contra headers recientes para evitar código obsoleto que no compila. |

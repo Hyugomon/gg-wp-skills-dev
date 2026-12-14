@@ -12,7 +12,9 @@ En cada sesión de videojuegos seguimos **5 reglas tomadas de `virality-skills`,
 2. **Prohibido usar primitivas crudas en entregas finales:** Cubos, cápsulas o cilindros grises solo sirven 5 minutos para probar colisiones; todo héroe, enemigo o estructura final pasa por `.glb` real (ComfyUI + Blender) o capas RGBA riggeadas.
 3. **Una iteración por hito (nunca todo en un prompt gigante):** Construimos en capas pequeñas verificables (Loop → Iluminación/Shaders → Assets reales → HUD → Audio → QA).
 4. **Rechazar y reescribir el brief, no rezar por otra semilla:** Si un asset sale fuera de modelo, con extremidades raras o fondo sucio, se corrige el prompt/referencia y se descarta tras 2 intentos fallidos.
-5. **QA visual obligatorio antes de entregar:** El agente siempre abre el juego en `browser` (o toma capturas en Blender/Godot), revisa consola, FPS, solapamientos de UI y estética general (`>= 8/10`).
+5. **QA visual obligatorio con ruta de fallo:** El agente siempre abre el juego en `browser` (o toma capturas en Blender/Godot/Studio), revisa consola (solo errores, sin volcar logs por frame), FPS, UI (`>= 8/10`) y **al menos una ruta de fallo** (compra sin fondos, límite de mapa, recarga/rejoin para validar persistencia).
+6. **Regla Anti-Context-Storm y Activación Explícita:** Empieza con **3 piezas clave, nunca `--all` en packs de 100+ skills**. Carga únicamente los skills del motor/género activo y declara explícitamente qué `SKILL.md` leíste antes de programar (esto evita el ~20% de omisiones silenciosas).
+7. **Aislamiento en paralelo y seguridad local (`127.0.0.1`):** Si divides módulos entre subagentes o `git worktrees`, fija un contrato de 4 líneas (`OWNS / MUST NOT TOUCH / DONE MEANS / HANDS BACK TO`), guarda el estado en `STATE.md` y vincula servidores locales solo a `127.0.0.1`.
 
 ---
 
@@ -22,11 +24,17 @@ Si el usuario pide un estilo gráfico específico, carga de inmediato la combina
 
 | Estilo Gráfico Pedido | Skills de GitHub a Cargar | Flujo en `docs/04` | Nivel Mínimo |
 | :--- | :--- | :--- | :--- |
-| **RPG 2D Pixel Art puro** (*Witchbrook*, *Stardew Valley*, *Sea of Stars*, *Octopath*, *Pokémon GBA*, *Fire Emblem*) | `cayden970207/nb3-pixel-character-craft` + `awesome-gamedev-agent-skills` + (`phaserjs/phaser` o `godot-*`) + `earshot` | **Flujo F** (Zero-Mixel + CC0 2-Bone IK + Y-sort) | **Nivel 0** (0 GB VRAM) |
-| **2D / 2.5D Ilustrado por Capas + Rigging / HD-2D** (*Hollow Knight*, *Cult of the Lamb*, *HD-2D*) | `awesome-gamedev-agent-skills` + `pixijs/pixijs-skills` + `nanobanana-layered-rig-pipeline` + `earshot` | **Flujo C** (Capas RGBA + Depth/Normals + Rig) | **Nivel 0** (0 GB VRAM) |
-| **2D de Acción 8-Dir desde 3D** (*Hades*, *Dead Cells*) | `el4cteo/blender-skills` + `awesome-gamedev-agent-skills` | **Flujo D** (Render Blender 8 dirs + Normals) | **Nivel 1** (Blender) |
-| **3D Estilizado en Navegador** (*XENOGUARD*, *Tunic*, Tower Defense, Dioramas) | `majidmanzarpour/threejs-game-skills` + `CloudAI-X/threejs-skills` + `taste-skill` + `impeccable` + `earshot` | **Flujo A** (Three.js + `.glb` + HUD HTML/CSS) | **Nivel 0** (CC0/Blender) o **Nivel 2** (ComfyUI 3D) |
-| **3D con Mallas Pintadas por Nano Banana 3** | `el4cteo/blender-skills` + `roble3/cc-blender-skill` + `Kovname/nano-banana-render` / `xikhar/playbanana3` | **Flujo B** (UV / Multi-View Projection) | **Nivel 1** (0 VRAM local en NB Render) |
+| **RPG 2D Pixel Art puro** (*Witchbrook*, *Stardew Valley*, *Sea of Stars*, *Octopath*, *Pokémon GBA*, *Fire Emblem*) | `cayden970207/nb3-pixel-character-craft` + `awesome-gamedev-agent-skills` + (`GodotPrompter` o `phaserjs/phaser`) + `earshot` | **Flujo F** (Zero-Mixel + CC0 2-Bone IK + Y-sort) | **Nivel 0** (0 GB VRAM) |
+| **2D / 2.5D Ilustrado por Capas, Stop-Motion / Claymation o HD-2D** (*Hollow Knight*, *The Cursed Abbey*, *Cult of the Lamb*) | `awesome-gamedev-agent-skills` + `pixijs/pixijs-skills` + `nanobanana-layered-rig-pipeline` + `game-ui-design-workflow` + `earshot` *(+ `aldegad/sprite-gen` CLI local)* | **Flujo C** (Capas RGBA + Depth Anything 3 + Puppet Rig + `#000000` VFX) | **Nivel 0** (0 GB VRAM) |
+| **Novela Visual, FMV o RPG Narrativo desde Guion** | `zenstory-ai/novel-to-game` + `game-ui-design-workflow` + `taste-skill` + `earshot` | **Flujo H** (`SOURCE_BIBLE` + blind-playtest) | **Nivel 0** (0 GB VRAM) |
+| **2D de Acción 8-Dir desde 3D** (*Hades*, *Dead Cells*) | `el4cteo/blender-skills` + `awesome-gamedev-agent-skills` + `scenario-blender-expert` *(local)* | **Flujo D** (Render Blender 8 dirs + Normals) | **Nivel 1** (Blender) |
+| **3D Estilizado en Navegador (Singleplayer o Multijugador)** (*XENOGUARD*, *Tunic*, Tower Defense, Dioramas) | `majidmanzarpour/threejs-game-skills` + `CloudAI-X/threejs-skills` + `openai/plugins/game-studio` + `taste-skill` + `impeccable` + `earshot` *(+ `rapier` / `colyseus`)* | **Flujo A** (Three.js + `.glb` + HUD HTML/CSS + Playwright) | **Nivel 0** (CC0/Blender) o **Nivel 2** (ComfyUI 3D) |
+| **3D con Mallas Pintadas por Nano Banana 3** | `el4cteo/blender-skills` + `roble3/cc-blender-skill` + `Kovname/nano-banana-render` / `xikhar/playbanana3` + `Material Maker` | **Flujo B** (UV / Multi-View Projection + PBR) | **Nivel 1** (0 VRAM local en NB Render) |
+| **Indie 2D/3D Nativo en Godot 4.7 / 4.8+** | `jame581/GodotPrompter` + `Game-Dev-Agentic-Skills/skills/godot-master` *(NO `--all`)* + `game-ui-design-workflow` + `earshot` | **Flujo B / C / D / F** + `Terrain3D` / `Material Maker` | **Nivel 1** (Godot + Blender opcional) |
+| **Juego Comercial en Roblox Studio** | `MSayib/roblox-dev-skill` + `TabooHarmony/roblox-brain` (v3) + `awesome-gamedev-agent-skills` | **Flujo G** (Studio MCP / `Chrrxs` + Rojo + Luau `--!strict`) | **Nivel 0/1** (Roblox Studio) |
+| **Proyecto Unity 6.3 / Unreal Engine 5.8 / Bevy** | `Unity-Technologies/skills` · `quodsoler/unreal-engine-skills` · `Game-Dev-Agentic-Skills/skills/bevy-master` | **Flujo B / D** + `Expert Tools` MIT locales | **Nivel 1/2** (Motor nativo) |
+
+*(Los **10 Blueprints completos** con comandos, librerías auxiliares y trampas a evitar están detallados en [`06-auditoria-ecosistema-y-ranking.md`](./06-auditoria-ecosistema-y-ranking.md)).*
 
 ---
 
@@ -90,6 +98,7 @@ Usar estos términos exactos le da instrucciones técnicas precisas al agente en
    - `CloudAI-X/threejs-skills`
    - `leonxlnx/taste-skill`, `pbakaus/impeccable` y `leonxlnx/earshot` (SFX en CPU, 0 GB VRAM)
    - `pixijs/pixijs-skills` y `phaserjs/phaser` (si harás juegos 2D web)
+   - `zenstory-ai/novel-to-game` y `guiguiyan930-source/game-ui-design-workflow` *(según necesidad narrativa o UI multipantalla; consulta los 10 Blueprints en [`06-auditoria-ecosistema-y-ranking.md`](./06-auditoria-ecosistema-y-ranking.md) para no saturar tu contexto)*
 2. Activar en Antigravity los plugins oficiales gratuitos: **Gemini API** y **Chrome DevTools**.
 3. Crear e instalar nuestros **4 skills propios** (`game-brief-interviewer`, `anti-slop-3d-gate`, `nanobanana-layered-rig-pipeline`, `game-visual-qa-loop`) en `~/.agents/skills/`.
 4. Ir marcando tu checklist en [01-requisitos-y-checklist.md](./01-requisitos-y-checklist.md) (o en tu `LOCAL_STATUS.md` privado).
@@ -97,12 +106,13 @@ Usar estos términos exactos le da instrucciones técnicas precisas al agente en
 ### Fase 2 — Upgrades Locales 3D y Audio *(Opcional según tu hardware)*
 - **Fase 2A — Blender + Texturizado Nano Banana 3 *(funciona en cualquier PC/Mac sin GPU potente)*:**
   1. Instalar **Blender 5.1+ / 5.3** y `gltf-transform` CLI (`npm i -g @gltf-transform/cli`).
-  2. Configurar **Blender MCP** (`ahujasid/blender-mcp` o Blender Lab MCP oficial) en `~/.gemini/config/mcp_config.json` e instalar `el4cteo/blender-skills` + `roble3/cc-blender-skill`.
-  3. Instalar el add-on **`Kovname/nano-banana-render`** (0 VRAM local) y/o `Texture-Generator` en Blender para proyectar texturas de Nano Banana 3 sobre mallas 3D (o usar assets CC0 de Poly Haven / Quaternius + Mixamo).
+  2. Configurar **Blender MCP** (`uvx mcp-for-blender setup` — antiguo `blender-mcp` — o Blender Lab MCP oficial) en `~/.gemini/config/mcp_config.json` e instalar `el4cteo/blender-skills` + `roble3/cc-blender-skill` (+ opcionalmente *Expert tools: Blender* de `scenario-labs/skills` en local).
+  3. Instalar el add-on **`Kovname/nano-banana-render`** (0 VRAM local), `Texture-Generator`, **`RodZill4/material-maker`** y **`effekseer/Effekseer`** para proyectar texturas de Nano Banana 3, crear materiales PBR procedurales y VFX a \$0.
 - **Fase 2B — ComfyUI 3D + Audio Local *(opcional si tienes GPU NVIDIA de 6–16+ GB VRAM)*:**
   1. Conectar tu **ComfyUI** local (`<ruta-a-tu-comfyui>`) mediante **`artokun/comfyui-mcp`** + skill `mckruz/comfyui-expert`.
   2. Instalar los flujos locales compatibles con tu VRAM: **ACE-Step 1.5** (4–8 GB) / **Stable Audio 3** para audio, y **TRELLIS.2** / **Hunyuan3D** + **UniRig** (12–16+ GB VRAM) para 3D y rigging a \$0.
 
-### Fase 3 — Motor Nativo Desktop / Móvil *(Opcional según meta)*
-- **Ruta Indie / AI-First (recomendada):** Instalar **Godot 4.7+** y conectar **`hi-godot/godot-ai`** MCP.
-- **Ruta Unity:** Instalar **Unity 6** y conectar **`CoplayDev/unity-mcp`** + `unity-technologies/skills`.
+### Fase 3 — Motor Nativo Desktop / Móvil / Roblox *(Opcional según meta)*
+- **Ruta Indie / AI-First (recomendada):** Instalar **Godot 4.8+** y conectar **`hi-godot/godot-ai`** MCP + `jame581/GodotPrompter` (`agy plugin install https://github.com/jame581/GodotPrompter`) + `skills/godot-master` *(sin `--all`)*.
+- **Ruta Roblox Studio:** Activar **Roblox Studio Built-in MCP** (*Quick Connect → Antigravity*, o `Chrrxs/robloxstudio-mcp`), instalar `MSayib/roblox-dev-skill` + `TabooHarmony/roblox-brain` y partir de `frrazer/roblox-game-boilerplate`.
+- **Ruta Unity / Unreal Engine:** Instalar **Unity 6.3** (`CoplayDev/unity-mcp` + `unity-technologies/skills`) o **Unreal Engine 5.8** (`quodsoler/unreal-engine-skills`).
